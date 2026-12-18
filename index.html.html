@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ഉഗ്രപുരം മഞ്ഞപ്പറ്റ ജുമാ മസ്‌ജിദ് - ദർസ് കമ്മിറ്റി പോർട്ടൽ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    body { font-family: 'Anek Malayalam', sans-serif; background-color: #f3f6f4; }
+    .emerald-grad { background: linear-gradient(135deg, #065f46 0%, #047857 100%); }
+    .gold-grad { background: linear-gradient(135deg, #b45309 0%, #d97706 100%); }
+    .loader { border: 3px solid #f3f3f3; border-top: 3px solid #047857; border-radius: 50%; width: 28px; height: 28px; animation: spin 1s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .ticker-wrap { overflow: hidden; white-space: nowrap; }
+    .ticker-move { display: inline-block; padding-left: 100%; animation: ticker 22s linear infinite; }
+    @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      html, body { height: auto !important; overflow: visible !important; background: #fff !important; color: #000 !important; padding: 0 !important; margin: 0 !important; }
+      .no-print, header, #breakingNewsBar, #homeView, #collectorView, #loadingOverlay, .fixed { display: none !important; }
+      main, #adminView, #printableReportArea { display: block !important; position: static !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; box-shadow: none !important; border: none !important; }
+      .print-scroll-reset { max-height: none !important; height: auto !important; overflow: visible !important; }
+      table { width: 100% !important; border-collapse: collapse !important; font-size: 11px !important; page-break-inside: auto !important; }
+      thead { display: table-header-group !important; }
+      tfoot { display: table-footer-group !important; }
+      tr { page-break-inside: avoid !important; page-break-after: auto !important; }
+      th, td { border: 1px solid #333 !important; padding: 5px 6px !important; color: #000 !important; }
+      th { background-color: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    /* A3 Bulk Token Printer Styles */
+    .a3-page {
+      background: #ffffff;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+      margin: 0 auto 20px auto;
+      box-sizing: border-box;
+      display: grid;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+    .a3-page:last-child { page-break-after: auto; break-after: auto; }
+    .a3-token-cell {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+    .a3-token-cell.cut-border { border: 1px dashed #64748b; }
+    .a3-token-cell canvas { width: 100%; height: 100%; display: block; object-fit: contain; }
+  </style>
+  <style id="a3DynamicPageStyle"></style>
+</head>
+<body class="text-slate-800 pb-16">
+
+  <div id="loadingOverlay" class="fixed inset-0 bg-white/90 z-50 flex flex-col items-center justify-center no-print">
+    <div class="loader mb-3"></div>
+    <p class="text-emerald-800 font-semibold text-lg">വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...</p>
+  </div>
+
+  <!-- Live Breaking News Bar -->
+  <div id="breakingNewsBar" class="hidden bg-rose-700 text-white text-xs py-1.5 px-2 flex items-center gap-2 no-print">
+    <span class="bg-white text-rose-700 font-bold px-2 py-0.5 rounded text-[10px] uppercase tracking-wider shrink-0 animate-pulse">LIVE അറിയിപ്പ്</span>
+    <div class="ticker-wrap w-full">
+      <div class="ticker-move font-semibold" id="breakingNewsDisplay"></div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="emerald-grad text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div>
+        <h1 class="text-lg font-bold leading-tight" id="hdrMainTitle">ഉഗ്രപുരം മഞ്ഞപ്പറ്റ ജുമാ മസ്‌ജിദ്</h1>
+        <p class="text-xs text-emerald-100">ദർസ് കമ്മിറ്റി വാർഷിക സംഭാവന & പെരുന്നാൾ (<span id="hdrYear">2026-27</span>)</p>
+      </div>
+      <button id="logoutBtn" onclick="logout()" class="hidden bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg text-xs font-semibold">
+        പുറത്തിറങ്ങുക
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 pt-4">
+
+    <!-- ==================== 1. HOME & PUBLIC PORTAL ==================== -->
+    <div id="homeView" class="no-print">
+      
+      <div id="heroBannerCard" class="relative rounded-2xl overflow-hidden shadow-md mb-4 emerald-grad text-white">
+        <img id="heroBannerImg" src="" alt="Masjid Banner" crossorigin="anonymous" class="hidden w-full max-h-72 object-contain sm:object-cover bg-emerald-950/30">
+        <div id="heroOverlay" class="p-5 sm:p-6">
+          <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full font-semibold">ബിസ്മില്ലാഹി റഹ്‌മാനി റഹീം</span>
+          <h2 class="text-xl sm:text-2xl font-bold mt-2" id="heroDisplayTitle">ഉഗ്രപുരം മഞ്ഞപ്പറ്റ ജുമാ മസ്‌ജിദ്</h2>
+          <p class="text-xs sm:text-sm text-emerald-100 mt-1" id="heroDisplaySubtitle">ദർസ് കമ്മിറ്റി വാർഷിക സംഭാവന, പെരുന്നാൾ & മഹല്ല് സേവന പോർട്ടൽ</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mb-5">
+        <button onclick="openLoginModal('collector')" class="bg-white p-4 rounded-xl shadow-sm border border-emerald-200 text-left hover:border-emerald-500 transition">
+          <div class="text-2xl mb-1">📋</div>
+          <div class="font-bold text-emerald-900 text-base">ഏരിയ പിരിവുകാർ</div>
+          <div class="text-xs text-slate-500">സ്വന്തം വാർഡിലെ കളക്ഷൻ & റിമൈൻഡർ</div>
+        </button>
+        <button onclick="openLoginModal('admin')" class="bg-white p-4 rounded-xl shadow-sm border border-amber-200 text-left hover:border-amber-500 transition">
+          <div class="text-2xl mb-1">🏛️</div>
+          <div class="font-bold text-amber-900 text-base">ഓഫീസ് മാസ്റ്റർ അഡ്മിൻ</div>
+          <div class="text-xs text-slate-500">ഹോം ഡിസൈൻ, ടോക്കൺ, റിപ്പോർട്ടുകൾ</div>
+        </button>
+      </div>
+
+      <!-- Dynamic Event Registration Card -->
+      <div id="publicRegistrationCard" class="hidden bg-white rounded-2xl shadow-sm border-2 border-amber-400 p-4 mb-5">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xl">📝</span>
+          <h2 class="text-base font-bold text-amber-900" id="pubRegTitle">പരിപാടി രജിസ്ട്രേഷൻ</h2>
+        </div>
+        <p class="text-xs text-slate-600 mb-3" id="pubRegDesc"></p>
+        <div id="pubRegDynamicFields" class="space-y-2.5"></div>
+        <button onclick="submitRegistrationForm()" id="pubRegSubmitBtn" class="w-full mt-3 gold-grad text-white py-3 rounded-xl font-bold text-sm shadow">
+          ✅ രജിസ്ട്രേഷൻ സമർപ്പിക്കുക
+        </button>
+      </div>
+
+      <!-- Privacy-Protected Public Lookup -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-5">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-lg">🔒</span>
+          <h2 class="text-base font-bold text-emerald-900">പൊതുജന പരിശോധന & ഡിജിറ്റൽ ടോക്കൺ</h2>
+        </div>
+        <p class="text-xs text-slate-500 mb-3">നിങ്ങളുടെ <strong>കൃത്യമായ വീട് നമ്പർ</strong> (ഉദാ: <code>MPT001</code>, <code>TDL002</code>, <code>KP1001</code>) നൽകി വാർഷിക കണക്കും <strong>ഫുഡ്/നേർച്ച ടോക്കണും</strong> എടുക്കുക.</p>
+        
+        <div class="flex gap-2">
+          <input type="text" id="publicExactCodeInput" placeholder="വീട് നമ്പർ അടിക്കുക (ഉദാ: MPT001)" 
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-base uppercase focus:outline-none focus:border-emerald-600">
+          <button onclick="checkPublicHouse()" class="bg-emerald-700 text-white px-5 rounded-xl font-bold text-sm whitespace-nowrap">പരിശോധിക്കുക</button>
+        </div>
+
+        <div id="publicResults" class="mt-4"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. AREA COLLECTOR VIEW ==================== -->
+    <div id="collectorView" class="hidden no-print">
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-emerald-100 mb-4 flex justify-between items-center">
+        <div>
+          <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold" id="colWardBadge">WARD</span>
+          <h2 class="font-bold text-lg text-slate-800 mt-1" id="colNameDisplay">പിരിവുകാരൻ</h2>
+          <p class="text-[11px] text-slate-400">Cash പിരിവ് മാത്രം കമ്മിറ്റിയിൽ അടക്കണം (GPay നേരിട്ട് കമ്മിറ്റിയിലേക്ക്)</p>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-slate-500">കയ്യിലുള്ള Cash ബാക്കി</div>
+          <div class="text-xl font-bold text-rose-600" id="colCashInHand">₹0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 bg-slate-200 p-1 rounded-xl mb-4">
+        <button id="tabDars" onclick="switchCollectionMode('DARS')" class="py-2.5 rounded-lg font-bold text-sm bg-emerald-700 text-white shadow-sm transition">
+          🌙 ദർസ് വാർഷിക സംഭാവന
+        </button>
+        <button id="tabPerunnal" onclick="switchCollectionMode('PERUNNAL')" class="py-2.5 rounded-lg font-bold text-sm text-slate-700 transition">
+          🕌 പെരുന്നാൾ സംഭാവന
+        </button>
+      </div>
+
+      <div class="mb-3 flex gap-2">
+        <input type="text" id="colSearchInput" onkeyup="renderCollectorList()" placeholder="വീട് നമ്പർ / പേര് തിരയുക..." 
+          class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-base shadow-sm focus:outline-none focus:border-emerald-600">
+        <button onclick="openAddHouseModal('collector')" class="bg-emerald-800 text-white px-3 rounded-xl font-bold text-xs whitespace-nowrap">+ വീട്</button>
+        <button onclick="openSpecialDonationModal()" class="bg-amber-600 text-white px-3 rounded-xl font-bold text-xs whitespace-nowrap">⚡ സ്പെഷ്യൽ</button>
+        <button onclick="openQRScannerModal()" class="bg-blue-700 text-white px-3 rounded-xl font-bold text-xs whitespace-nowrap">📷 സ്കാൻ</button>
+      </div>
+
+      <div id="collectorHouseList" class="space-y-2.5"></div>
+    </div>
+
+    <!-- ==================== 3. OFFICE MASTER ADMIN VIEW ==================== -->
+    <div id="adminView" class="hidden">
+      
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4 no-print">
+        <div class="bg-white p-3.5 rounded-xl border-l-4 border-emerald-600 shadow-sm">
+          <div class="text-xs text-slate-500">ആകെ പിരിച്ച തുക (വരവ്)</div>
+          <div class="text-xl font-bold text-emerald-700" id="admGrandIncome">₹0</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">ദർസ്: <span id="admSubDars">₹0</span> | പെരുന്നാൾ: <span id="admSubPerunnal">₹0</span></div>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-xl border-l-4 border-rose-600 shadow-sm">
+          <div class="text-xs text-slate-500">ചെലവ് + മഹല്ല് കൈമാറ്റം</div>
+          <div class="text-xl font-bold text-rose-600" id="admGrandOutflow">₹0</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">ചെലവ്: <span id="admSubExp">₹0</span> | മഹല്ല്: <span id="admSubMahallu">₹0</span></div>
+        </div>
+
+        <div class="bg-emerald-900 text-white p-3.5 rounded-xl shadow-sm col-span-2 sm:col-span-1">
+          <div class="text-xs text-emerald-200">കമ്മിറ്റിയിലെ നീക്കിയിരിപ്പ്</div>
+          <div class="text-2xl font-bold" id="admNetBalance">₹0</div>
+          <div class="text-[11px] text-amber-300 mt-0.5">പിരിവുകാരുടെ കയ്യിൽ (Cash): <span id="admCollectorsHold">₹0</span></div>
+        </div>
+      </div>
+
+      <!-- Quick Action Bar for Admin -->
+      <div class="flex flex-wrap gap-2 mb-3 no-print">
+        <button onclick="openSpecialDonationModal()" class="bg-amber-600 text-white px-3.5 py-2 rounded-lg text-xs font-bold shadow-sm">⚡ സ്പെഷ്യൽ സംഭാവന / റെസീപ്റ്റ്</button>
+        <button onclick="printMasterCombinedReport()" class="bg-indigo-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold shadow-sm">🖨️ സമ്പൂർണ്ണ റിപ്പോർട്ട് (All-in-One PDF)</button>
+        <button onclick="openQRScannerModal()" class="bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold shadow-sm">📷 ടോക്കൺ സ്കാനർ (Scan QR)</button>
+        <button onclick="confirmResetAllTokens()" class="bg-rose-100 text-rose-800 px-3 py-2 rounded-lg text-xs font-bold border border-rose-300">🔄 ടോക്കൺ റീസെറ്റ്</button>
+      </div>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="flex overflow-x-auto gap-2 mb-4 pb-1 no-print">
+        <button onclick="switchAdminTab('manage')" id="admTabManage" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 text-white whitespace-nowrap">🏛️ അംഗങ്ങൾ & ടോക്കൺ</button>
+        <button onclick="switchAdminTab('portal')" id="admTabPortal" class="px-3 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border whitespace-nowrap">🎨 ഹോം ഡിസൈൻ, ന്യൂസ് & ടോക്കൺ</button>
+        <button onclick="switchAdminTab('summary')" id="admTabSummary" class="px-3 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border whitespace-nowrap">📈 വാർഡ് & വാർഷിക റിപ്പോർട്ട്</button>
+        <button onclick="switchAdminTab('bulktoken')" id="admTabBulktoken" class="px-3 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border whitespace-nowrap">🖨️ A3 ബൾക്ക് ടോക്കൺ</button>
+        <button onclick="switchAdminTab('transactions')" id="admTabTransactions" class="px-3 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border whitespace-nowrap">📜 റെസീപ്റ്റ് ഹിസ്റ്ററി</button>
+        <button onclick="switchAdminTab('registrations')" id="admTabRegistrations" class="px-3 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border whitespace-nowrap">📝 രജിസ്ട്രേഷനുകൾ</button>
+        <button onclick="switchAdminTab('collectors')" id="admTabCollectors" class="px-3 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border whitespace-nowrap">💰 പിരിവുകാർ & PIN</button>
+        <button onclick="switchAdminTab('ledger')" id="admTabLedger" class="px-3 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border whitespace-nowrap">🧾 ദർസ് ചെലവ് & മഹല്ല്</button>
+        <button onclick="switchAdminTab('settings')" id="admTabSettings" class="px-3 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border whitespace-nowrap">⚙️ ഓഫീസ് സെറ്റിംഗ്സ്</button>
+      </div>
+
+      <!-- PRINTABLE REPORT AREA -->
+      <div id="printableReportArea">
+        
+        <div class="hidden print:block text-center border-b-2 border-black pb-2 mb-3">
+          <h2 class="text-lg font-bold">ഉഗ്രപുരം മഞ്ഞപ്പറ്റ ജുമാ മസ്‌ജിദ് - ദർസ് കമ്മിറ്റി</h2>
+          <p class="text-xs font-semibold" id="printReportSubtitle">ഓഫീസ് റിപ്പോർട്ട്</p>
+        </div>
+
+        <!-- TAB 1: OFFICE MEMBER MANAGEMENT -->
+        <div id="admSectionManage" class="bg-white p-4 rounded-xl border border-slate-200">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3 no-print">
+            <div class="flex flex-wrap gap-2">
+              <select id="admWardFilter" onchange="renderAdminMemberTable()" class="border rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+                <option value="ALL">എല്ലാ വാർഡുകളും</option>
+                <option value="MPT">MPT (മഞ്ഞപ്പറ്റ)</option>
+                <option value="TDL">TDL (തടത്തിൽ)</option>
+                <option value="KP1">KP1 (കാരിപറമ്പ് 1)</option>
+                <option value="KP2">KP2 (കാരിപറമ്പ് 2)</option>
+                <option value="NKN">NKN (നെല്ലിക്കുന്ന്)</option>
+                <option value="MKD">MKD (മരതക്കോട്)</option>
+                <option value="PKM">PKM (പാണ്ടികുളം)</option>
+              </select>
+              <select id="admStatusFilter" onchange="renderAdminMemberTable()" class="border rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+                <option value="ALL">എല്ലാ അംഗങ്ങളും</option>
+                <option value="PENDING">കുടിശ്ശികയുള്ളവർ</option>
+                <option value="UNPAID">ഒട്ടും തരാത്തവർ</option>
+                <option value="COMPLETED">വിഹിതം പൂർത്തിയായവർ</option>
+                <option value="EXTRA">അധിക സംഭാവന തന്നവർ</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openAddHouseModal('admin')" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">+ പുതിയ അംഗം</button>
+              <button onclick="printMemberReport()" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🖨️ പ്രിന്റ് / PDF</button>
+              <button onclick="exportMembersCSV()" class="bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">📥 Excel</button>
+            </div>
+          </div>
+
+          <input type="text" id="admMemberSearch" onkeyup="renderAdminMemberTable()" placeholder="വീട് നമ്പർ അല്ലെങ്കിൽ പേര് തിരയുക..." class="no-print w-full border rounded-lg px-3 py-2 text-xs mb-3">
+
+          <div class="overflow-x-auto max-h-[65vh] overflow-y-auto print-scroll-reset">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-100 sticky top-0">
+                <tr>
+                  <th class="p-2 border">ക്രമം</th>
+                  <th class="p-2 border">കോഡ്</th>
+                  <th class="p-2 border">പേര്</th>
+                  <th class="p-2 border text-right">വാർഷിക വിഹിതം</th>
+                  <th class="p-2 border text-right">ആകെ അടച്ചത്</th>
+                  <th class="p-2 border text-right">അധികം (Extra)</th>
+                  <th class="p-2 border text-right">ബാക്കി (Due)</th>
+                  <th class="p-2 border text-right">പെരുന്നാൾ</th>
+                  <th class="p-2 border text-center no-print">ടോക്കൺ & ഓഫീസ്</th>
+                </tr>
+              </thead>
+              <tbody id="admMemberTableBody"></tbody>
+              <tfoot id="admMemberTableFoot" class="bg-emerald-50 font-bold"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: HOME DESIGN, BREAKING NEWS, TOKEN DESIGNER & REGISTRATION BUILDER -->
+        <div id="admSectionPortal" class="hidden space-y-5 no-print">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+            <h3 class="font-bold text-base text-emerald-900 border-b pb-2">🖼️ 1. ഹോം പേജ് ഫോട്ടോ & ലൈവ് ബ്രേക്കിംഗ് ന്യൂസ്</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">ഹോം പേജ് പ്രധാന തലക്കെട്ട്</label>
+                <input type="text" id="setHeroTitle" class="w-full border rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">ഉപതലക്കെട്ട് (Subtitle)</label>
+                <input type="text" id="setHeroSubtitle" class="w-full border rounded-lg px-3 py-2 text-sm">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">പള്ളിയുടെ / പരിപാടിയുടെ ഫോട്ടോ (PNG / JPG - നേരിട്ട് Google Drive-ൽ സേവ് ആകും)</label>
+              <div class="flex gap-2 items-center">
+                <input type="file" accept="image/*" onchange="handleDriveImageUpload(this, 'setHeroImageBase64', 'heroPreviewImg')" class="w-full text-xs border rounded-lg p-2 bg-slate-50">
+                <button type="button" onclick="clearHeroImage()" class="bg-rose-100 text-rose-700 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap">ഫോട്ടോ നീക്കുക</button>
+              </div>
+              <input type="hidden" id="setHeroImageBase64">
+              <img id="heroPreviewImg" src="" crossorigin="anonymous" class="hidden mt-2 max-h-40 rounded-lg object-contain border bg-slate-100 p-1">
+            </div>
+
+            <div class="bg-rose-50 p-3 rounded-xl border border-rose-200 space-y-2">
+              <label class="flex items-center gap-2 text-xs font-bold text-rose-800">
+                <input type="checkbox" id="setBreakingActive"> 🔴 ലൈവ് ബ്രേക്കിംഗ് ന്യൂസ് (Live Ticker) ഹോം പേജിൽ കാണിക്കുക
+              </label>
+              <input type="text" id="setBreakingText" placeholder="ബ്രേക്കിംഗ് ന്യൂസ് / പ്രധാന അറിയിപ്പ് ഇവിടെ ടൈപ്പ് ചെയ്യുക..." class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+            <h3 class="font-bold text-base text-amber-900 border-b pb-2">🎫 2. ബദർ ആണ്ട് നേർച്ച & ഫുഡ് ടോക്കൺ ഡിസൈനർ</h3>
+            <div class="space-y-1.5">
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-700">
+                <input type="checkbox" id="setTokenActive"> പബ്ലിക് പോർട്ടലിലും പിരിവുകാർക്കും ടോക്കൺ ഡൗൺലോഡ്/ഷെയർ സൗകര്യം ഓൺ ആക്കുക
+              </label>
+              <label class="flex items-center gap-2 text-xs font-bold text-amber-800">
+                <input type="checkbox" id="setTokenRequirePaid"> 🔒 സംഭാവന അടച്ചവർക്ക് മാത്രം പബ്ലിക് പോർട്ടലിൽ ടോക്കൺ ലഭ്യമാക്കുക
+              </label>
+              <label class="flex items-center gap-2 text-xs font-bold text-emerald-800">
+                <input type="checkbox" id="setTokenShowMembers" onchange="updateTokenDesignerPreview()"> 👥 ടോക്കണിൽ "അംഗങ്ങൾ / ടോക്കൺ എണ്ണം" കാണിക്കുക (ആവശ്യമില്ലെങ്കിൽ ടിക്ക് ചെയ്യണ്ട)
+              </label>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">ടോക്കൺ പരിപാടിയുടെ പേര്</label>
+              <input type="text" id="setTokenTitle" placeholder="ഉദാ: ബദർ ആണ്ട് നേർച്ച - ഫുഡ് ടോക്കൺ" class="w-full border rounded-lg px-3 py-2 text-sm">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">നിങ്ങൾ ഡിസൈൻ ചെയ്ത ടോക്കൺ കാർഡ് അപ്‌ലോഡ് ചെയ്യുക (PNG / JPG)</label>
+              <input type="file" accept="image/*" onchange="handleDriveImageUpload(this, 'setTokenBgBase64', null, updateTokenDesignerPreview)" class="w-full text-xs border rounded-lg p-2 bg-slate-50">
+              <input type="hidden" id="setTokenBgBase64">
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border text-xs">
+              <div><label class="font-bold block">വീട് നമ്പർ Y (%)</label><input type="range" id="tokCodeY" min="10" max="90" value="42" oninput="updateTokenDesignerPreview()" class="w-full"></div>
+              <div><label class="font-bold block">പേര് Y (%)</label><input type="range" id="tokNameY" min="10" max="90" value="56" oninput="updateTokenDesignerPreview()" class="w-full"></div>
+              <div><label class="font-bold block">വിവരങ്ങൾ Y (%)</label><input type="range" id="tokMetaY" min="10" max="90" value="70" oninput="updateTokenDesignerPreview()" class="w-full"></div>
+              <div>
+                <label class="font-bold block">അക്ഷര നിറം & വലിപ്പം</label>
+                <div class="flex gap-1 mt-1">
+                  <input type="color" id="tokColor" value="#064e3b" onchange="updateTokenDesignerPreview()" class="h-7 w-10 border rounded">
+                  <input type="number" id="tokFontSize" value="28" min="14" max="60" onchange="updateTokenDesignerPreview()" class="w-14 border rounded px-1">
+                </div>
+              </div>
+            </div>
+
+            <div class="text-center">
+              <div class="text-xs text-slate-500 mb-1">സാമ്പിൾ ടോക്കൺ പ്രിവ്യൂ (MPT001 - ഉമ്മർ കുട്ടശ്ശേരി):</div>
+              <canvas id="designerPreviewCanvas" width="600" height="360" class="mx-auto max-w-full h-auto border-2 border-dashed border-amber-400 rounded-xl shadow-sm"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+            <h3 class="font-bold text-base text-blue-900 border-b pb-2">📝 3. പബ്ലിക് രജിസ്ട്രേഷൻ ഫോം ക്രമീകരണം</h3>
+            <label class="flex items-center gap-2 text-xs font-bold text-blue-800">
+              <input type="checkbox" id="setRegActive"> ഹോം പേജിൽ പബ്ലിക് രജിസ്ട്രേഷൻ ഫോം പ്രദർശിപ്പിക്കുക
+            </label>
+            <input type="text" id="setRegTitle" placeholder="രജിസ്ട്രേഷൻ തലക്കെട്ട്" class="w-full border rounded-lg px-3 py-2 text-sm">
+            <input type="text" id="setRegDesc" placeholder="വിവരണം / നിർദ്ദേശങ്ങൾ" class="w-full border rounded-lg px-3 py-2 text-sm">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">ചോദിക്കേണ്ട വിവരങ്ങൾ (കോമ ഇട്ട് എഴുതുക)</label>
+              <input type="text" id="setRegFields" placeholder="പേര്, വീട് നമ്പർ, മൊബൈൽ നമ്പർ, പങ്കെടുക്കുന്നവരുടെ എണ്ണം" class="w-full border rounded-lg px-3 py-2 text-sm">
+            </div>
+          </div>
+
+          <button onclick="savePortalDesignSettings()" id="savePortalBtn" class="w-full emerald-grad text-white py-3.5 rounded-xl font-bold text-base shadow-md">
+            ✅ ഹോം ഡിസൈൻ, ന്യൂസ്, ടോക്കൺ & രജിസ്ട്രേഷൻ സേവ് ചെയ്യുക
+          </button>
+        </div>
+
+        <!-- TAB 2.5: BUILT-IN A3 BULK TOKEN PRINTER (LIVE FROM GOOGLE SHEET) -->
+        <div id="admSectionBulktoken" class="hidden space-y-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 no-print space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
+              <div>
+                <h3 class="font-bold text-base text-emerald-900">🖨️ A3 ബൾക്ക് ടോക്കൺ പ്രിന്റർ (Live from Google Sheet)</h3>
+                <p class="text-[11px] text-slate-500">നിങ്ങൾ ചേർത്ത മുഴുവൻ വീടുകളും ടോക്കൺ ഡിസൈനും QR കോഡും OFFICIAL സീലും ഇതിൽ തനിയെ വരും.</p>
+              </div>
+              <button onclick="printA3BulkTokens()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs shadow">
+                🖨️ A3 PDF / പ്രിന്റ് ചെയ്യുക
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+              <div>
+                <label class="block font-bold mb-1">വാർഡ്</label>
+                <select id="a3WardFilter" onchange="renderA3BulkTokens()" class="w-full border rounded-lg px-2 py-1.5 font-semibold bg-white">
+                  <option value="ALL">എല്ലാ വാർഡുകളും</option>
+                  <option value="MPT">MPT (മഞ്ഞപ്പറ്റ)</option>
+                  <option value="TDL">TDL (തടത്തിൽ)</option>
+                  <option value="KP1">KP1 (കാരിപറമ്പ് 1)</option>
+                  <option value="KP2">KP2 (കാരിപറമ്പ് 2)</option>
+                  <option value="NKN">NKN (നെല്ലിക്കുന്ന്)</option>
+                  <option value="MKD">MKD (മരതക്കോട്)</option>
+                  <option value="PKM">PKM (പാണ്ടികുളം)</option>
+                  <option value="ALL_SUP">അനുഭാവികൾ</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">പേജ് ദിശ</label>
+                <select id="a3Orientation" onchange="renderA3BulkTokens()" class="w-full border rounded-lg px-2 py-1.5 font-semibold bg-white">
+                  <option value="landscape" selected>A3 Landscape</option>
+                  <option value="portrait">A3 Portrait</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">കോളങ്ങൾ (Cols)</label>
+                <input type="number" id="a3Cols" value="3" min="1" max="8" onchange="renderA3BulkTokens()" class="w-full border rounded-lg px-2 py-1.5 text-center font-bold">
+              </div>
+              <div>
+                <label class="block font-bold mb-1">വരികൾ (Rows)</label>
+                <input type="number" id="a3Rows" value="5" min="1" max="10" onchange="renderA3BulkTokens()" class="w-full border rounded-lg px-2 py-1.5 text-center font-bold">
+              </div>
+              <div>
+                <label class="block font-bold mb-1">ഗ്യാപ്പ് (mm)</label>
+                <input type="number" id="a3Gap" value="3" min="0" max="15" onchange="renderA3BulkTokens()" class="w-full border rounded-lg px-2 py-1.5 text-center font-bold">
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex gap-4">
+                <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" id="a3CutLines" checked onchange="renderA3BulkTokens()"> കട്ടിംഗ് ഡാഷ് ലൈൻ</label>
+                <label class="flex items-center gap-1.5 font-semibold text-emerald-800"><input type="checkbox" id="a3IncludeQR" checked onchange="renderA3BulkTokens()"> QR കോഡ് & OFFICIAL സീൽ</label>
+                <label class="flex items-center gap-1.5 font-semibold text-amber-800"><input type="checkbox" id="a3PaidOnly" onchange="renderA3BulkTokens()"> സംഭാവന അടച്ചവർക്ക് മാത്രം</label>
+              </div>
+              <div id="a3SummaryBadge" class="font-bold text-emerald-800"></div>
+            </div>
+          </div>
+
+          <div id="a3BulkPreviewContainer" class="overflow-x-auto pb-4"></div>
+        </div>
+
+        <!-- TAB 3: WARD-WISE & COMPLETE ANNUAL SUMMARY REPORT -->
+        <div id="admSectionSummary" class="hidden bg-white p-4 rounded-xl border border-slate-200 space-y-4">
+          <div class="flex justify-between items-center border-b pb-2">
+            <h3 class="font-bold text-base text-slate-800">വാർഡ് തിരിച്ചുള്ള സമ്പൂർണ്ണ റിപ്പോർട്ട്</h3>
+            <button onclick="printCurrentReport('വാർഡ് തിരിച്ചുള്ള സമ്പൂർണ്ണ റിപ്പോർട്ട്')" class="no-print bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🖨️ പ്രിന്റ് / PDF</button>
+          </div>
+          <div class="overflow-x-auto print-scroll-reset">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b">
+                  <th class="p-2 border">വാർഡ്</th>
+                  <th class="p-2 border text-center">വീടുകൾ (തന്നവർ)</th>
+                  <th class="p-2 border text-right">ലക്ഷ്യം</th>
+                  <th class="p-2 border text-right">ദർസ് പിരിവ്</th>
+                  <th class="p-2 border text-right">അധികം (Extra)</th>
+                  <th class="p-2 border text-right">പെരുന്നാൾ</th>
+                  <th class="p-2 border text-right">കുടിശ്ശിക</th>
+                </tr>
+              </thead>
+              <tbody id="wardSummaryTableBody"></tbody>
+              <tfoot id="wardSummaryTableFoot" class="bg-emerald-50 font-bold"></tfoot>
+            </table>
+          </div>
+          <div class="mt-4 border-t pt-4">
+            <h3 class="font-bold text-base text-slate-800 mb-2">വാർഷിക വരവ് - ചെലവ് & മഹല്ല് സെക്രട്ടറി സ്റ്റേറ്റ്മെന്റ്</h3>
+            <table class="w-full text-xs border-collapse"><tbody id="annualStatementBody"></tbody></table>
+          </div>
+        </div>
+
+        <!-- TAB 4: FULL RECEIPT / TRANSACTION LOG -->
+        <div id="admSectionTransactions" class="hidden bg-white p-4 rounded-xl border border-slate-200">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <h3 class="font-bold text-base text-slate-800">മുഴുവൻ റെസീപ്റ്റ് ഹിസ്റ്ററി</h3>
+            <div class="flex gap-2 no-print">
+              <input type="text" id="txSearchInput" onkeyup="renderAdminTransactions()" placeholder="റെസീപ്റ്റ് നമ്പർ / വീട് തിരയുക..." class="border rounded-lg px-3 py-1.5 text-xs">
+              <button onclick="printCurrentReport('മുഴുവൻ റെസീപ്റ്റ് ഹിസ്റ്ററി')" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🖨️ പ്രിന്റ്</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto max-h-[65vh] overflow-y-auto print-scroll-reset">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-100 sticky top-0">
+                <tr>
+                  <th class="p-2 border">റെസീപ്റ്റ്</th>
+                  <th class="p-2 border">തീയതി</th>
+                  <th class="p-2 border">വീട്</th>
+                  <th class="p-2 border">വിഭാഗം & സ്റ്റാറ്റസ്</th>
+                  <th class="p-2 border text-right">തുക</th>
+                  <th class="p-2 border">പിരിവുകാരൻ</th>
+                  <th class="p-2 border text-center no-print">നടപടി</th>
+                </tr>
+              </thead>
+              <tbody id="admTxTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 5: PUBLIC REGISTRATIONS LIST -->
+        <div id="admSectionRegistrations" class="hidden bg-white p-4 rounded-xl border border-slate-200">
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-bold text-base text-slate-800">പബ്ലിക് രജിസ്ട്രേഷൻ ലിസ്റ്റ്</h3>
+            <button onclick="printCurrentReport('രജിസ്ട്രേഷൻ പട്ടിക')" class="no-print bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🖨️ പ്രിന്റ്</button>
+          </div>
+          <div class="overflow-x-auto print-scroll-reset">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-100"><tr><th class="p-2 border">Reg ID</th><th class="p-2 border">തീയതി</th><th class="p-2 border">പരിപാടി</th><th class="p-2 border">വിവരങ്ങൾ</th></tr></thead>
+              <tbody id="admRegTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 6: COLLECTORS CASH & PIN -->
+        <div id="admSectionCollectors" class="hidden bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+          <div class="flex justify-between items-center border-b pb-2">
+            <h3 class="font-bold text-base text-slate-800">പിരിവുകാരുടെ ക്യാഷ് & PIN നിയന്ത്രണം</h3>
+            <button onclick="printCurrentReport('പിരിവുകാരുടെ ക്യാഷ് റിപ്പോർട്ട്')" class="no-print bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🖨️ പ്രിന്റ്</button>
+          </div>
+          <div id="admCollectorsList" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 7: DARS EXPENSES & MAHALLU SECRETARY HANDOVER -->
+        <div id="admSectionLedger" class="hidden space-y-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 no-print">
+            <h3 class="font-bold text-base text-slate-800 mb-3">+ പുതിയ ചെലവ് / മഹല്ല് സെക്രട്ടറിക്ക് നൽകിയ തുക</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select id="ledCategory" class="border rounded-lg px-3 py-2 text-sm font-bold">
+                <option value="EXPENSE">📉 പള്ളിദർസ് ചെലവ് (Dars Expense)</option>
+                <option value="MAHALLU">🏛️ മഹല്ല് സെക്രട്ടറിയെ ഏൽപ്പിച്ചത്</option>
+              </select>
+              <input type="date" id="ledDate" class="border rounded-lg px-3 py-2 text-sm">
+              <input type="text" id="ledTitle" placeholder="വിവരണം / ആർക്ക് നൽകി *" class="border rounded-lg px-3 py-2 text-sm">
+              <input type="number" id="ledAmount" placeholder="തുക (₹) *" class="border rounded-lg px-3 py-2 text-sm font-bold">
+            </div>
+            <button onclick="submitLedgerEntry()" class="mt-3 bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm">✅ കണക്കിൽ ചേർക്കുക</button>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="font-bold text-base text-slate-800">ചെലവുകളും മഹല്ല് സെക്രട്ടറി കൈമാറ്റ രജിസ്റ്ററും</h3>
+              <button onclick="printCurrentReport('ചെലവുകളും മഹല്ല് കൈമാറ്റ രജിസ്റ്ററും')" class="no-print bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🖨️ പ്രിന്റ്</button>
+            </div>
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-100"><tr><th class="p-2 border">വൗച്ചർ</th><th class="p-2 border">തീയതി</th><th class="p-2 border">വിഭാഗം</th><th class="p-2 border">വിവരണം</th><th class="p-2 border text-right">തുക</th></tr></thead>
+              <tbody id="ledgerTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div> <!-- End Printable Area -->
+
+      <!-- TAB 8: OFFICE SETTINGS & NEW ACADEMIC YEAR ROLLOVER -->
+      <div id="admSectionSettings" class="hidden bg-white p-4 rounded-xl border border-slate-200 space-y-4 no-print">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">വാർഷിക ദർസ് വിഹിതം (Yearly Quota ₹)</label>
+          <input type="number" id="setYearlyQuota" class="w-full border rounded-lg px-3 py-2 text-base">
+          <label class="flex items-center gap-2 mt-1.5 text-xs text-slate-600">
+            <input type="checkbox" id="setUpdateAllQuotas"> നിലവിലുള്ള എല്ലാ വീടുകളുടെയും വിഹിതം ഈ തുകയിലേക്ക് മാറ്റുക
+          </label>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">പെരുന്നാൾ സംഭാവന നിരക്ക് (ഒരാൾക്ക് ₹)</label>
+          <input type="number" id="setPerunnalRate" class="w-full border rounded-lg px-3 py-2 text-base">
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">ഓഫീസ് മാസ്റ്റർ അഡ്മിൻ PIN മാറ്റുക</label>
+          <input type="text" id="setNewAdminPin" placeholder="പുതിയ PIN വേണമെങ്കിൽ മാത്രം നൽകുക" class="w-full border rounded-lg px-3 py-2 text-base">
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">വാട്സാപ്പ് റെസീപ്റ്റ് മെസ്സേജ് ടെംപ്ലേറ്റ്</label>
+          <textarea id="setWhatsappTemplate" rows="4" class="w-full border rounded-lg p-3 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">കുടിശ്ശിക റിമൈൻഡർ മെസ്സേജ് ടെംപ്ലേറ്റ്</label>
+          <textarea id="setReminderTemplate" rows="3" class="w-full border rounded-lg p-3 text-sm"></textarea>
+        </div>
+        <button onclick="saveGeneralSettings()" class="w-full bg-emerald-700 text-white py-3 rounded-xl font-bold text-base shadow">സെറ്റിംഗ്സ് സേവ് ചെയ്യുക</button>
+
+        <div class="mt-6 p-4 bg-rose-50 border border-rose-200 rounded-xl">
+          <h4 class="font-bold text-sm text-rose-900 mb-1">🔄 പുതിയ സാമ്പത്തിക വർഷം ആരംഭിക്കുക (Year Rollover)</h4>
+          <p class="text-xs text-rose-700 mb-3">നിലവിലുള്ള വർഷത്തെ മുഴുവൻ കണക്കുകളും Google Sheet-ൽ പ്രത്യേക Archive ടാബുകളായി സൂക്ഷിച്ച ശേഷം, പുതിയ വർഷത്തേക്ക് എല്ലാ വീടുകളുടെയും ബാലൻസ് ₹0 ആയി പുനരാരംഭിക്കും.</p>
+          <button onclick="triggerNewYearRollover()" class="bg-rose-700 text-white px-4 py-2 rounded-lg text-xs font-bold">പുതിയ വർഷം തുടങ്ങുക</button>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Live QR Token Scanner Modal -->
+  <div id="qrScannerModal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-base text-blue-900">📷 ടോക്കൺ QR സ്കാനർ</h3>
+        <button onclick="closeQRScannerModal()" class="text-slate-400 text-2xl leading-none">&times;</button>
+      </div>
+      <div id="qrReader" class="w-full rounded-xl overflow-hidden bg-slate-900 min-h-[220px]"></div>
+      <div class="flex gap-2">
+        <input type="text" id="manualScanInput" placeholder="വീട് നമ്പർ അടിക്കുക (MPT001)" class="w-full border rounded-xl px-3 py-2 text-sm uppercase">
+        <button onclick="verifyScannedToken(document.getElementById('manualScanInput').value)" class="bg-slate-800 text-white px-4 rounded-xl text-xs font-bold whitespace-nowrap">പരിശോധിക്കുക</button>
+      </div>
+      <div id="scanResultBox" class="hidden p-3.5 rounded-xl border text-center space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Special Donation Instant Modal -->
+  <div id="specialDonationModal" class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="text-lg font-bold text-amber-900">⚡ സ്പെഷ്യൽ സംഭാവന / റെസീപ്റ്റ്</h3>
+        <button onclick="closeModal('specialDonationModal')" class="text-slate-400 text-2xl leading-none">&times;</button>
+      </div>
+      <input type="text" id="splName" placeholder="സംഭാവന നൽകുന്ന ആളുടെ പേര് *" class="w-full border rounded-xl px-3 py-2 text-sm">
+      <select id="splWard" class="w-full border rounded-xl px-3 py-2 text-sm">
+        <option value="SPECIAL">പുറത്തുനിന്ന് / അതിഥി / അനുഭാവി</option>
+        <option value="MPT">MPT (മഞ്ഞപ്പറ്റ)</option>
+        <option value="TDL">TDL (തടത്തിൽ)</option>
+        <option value="KP1">KP1 (കാരിപറമ്പ് 1)</option>
+        <option value="KP2">KP2 (കാരിപറമ്പ് 2)</option>
+        <option value="NKN">NKN (നെല്ലിക്കുന്ന്)</option>
+        <option value="MKD">MKD (മരതക്കോട്)</option>
+        <option value="PKM">PKM (പാണ്ടികുളം)</option>
+      </select>
+      <input type="text" id="splPurpose" value="ബദർ ആണ്ട് നേർച്ച / ഫുഡ് ടോക്കൺ" placeholder="ഇനം / വിവരണം" class="w-full border rounded-xl px-3 py-2 text-sm">
+      <div class="grid grid-cols-2 gap-2">
+        <input type="number" id="splAmount" placeholder="തുക (₹) *" class="w-full border-2 border-amber-500 rounded-xl px-3 py-2 text-base font-bold">
+        <input type="number" id="splTokenCount" value="1" min="1" placeholder="ടോക്കൺ എണ്ണം" class="w-full border rounded-xl px-3 py-2 text-sm">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="splPayMode" class="w-full border rounded-xl px-3 py-2 text-sm font-bold bg-white">
+          <option value="Cash">💵 ക്യാഷ് (Cash)</option>
+          <option value="GPay/UPI">📱 GPay / Bank</option>
+        </select>
+        <input type="tel" id="splPhone" placeholder="വാട്സാപ്പ് നമ്പർ" class="w-full border rounded-xl px-3 py-2 text-sm">
+      </div>
+      <button onclick="submitSpecialDonation()" id="saveSplBtn" class="w-full gold-grad text-white py-3 rounded-xl font-bold text-sm shadow">
+        ✅ സേവ് & റെസീപ്റ്റ് എടുക്കുക
+      </button>
+    </div>
+  </div>
+
+  <!-- Token Card Modal -->
+  <div id="tokenModal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 text-center">
+      <div class="flex justify-between items-center border-b pb-2 mb-3">
+        <h3 class="font-bold text-base text-amber-900" id="tokModalHeading">🎫 ഡിജിറ്റൽ ടോക്കൺ കാർഡ്</h3>
+        <button onclick="closeModal('tokenModal')" class="text-slate-400 text-2xl leading-none">&times;</button>
+      </div>
+      <canvas id="finalTokenCanvas" width="600" height="360" class="mx-auto max-w-full h-auto rounded-xl border shadow-md"></canvas>
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <button onclick="downloadTokenCard()" class="bg-slate-800 text-white py-3 rounded-xl font-bold text-sm">📥 കാർഡ് ഡൗൺലോഡ്</button>
+        <button onclick="shareTokenWhatsApp()" class="bg-green-600 text-white py-3 rounded-xl font-bold text-sm">💬 WhatsApp അയക്കുക</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5">
+      <h3 class="text-lg font-bold text-slate-800 mb-3" id="loginModalTitle">ലോഗിൻ ചെയ്യുക</h3>
+      <div id="collectorSelectWrap" class="mb-3">
+        <label class="block text-xs font-bold text-slate-600 mb-1">പിരിവുകാരനെ തിരഞ്ഞെടുക്കുക</label>
+        <select id="loginCollectorSelect" class="w-full border rounded-xl px-3 py-2.5 text-base"></select>
+      </div>
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-600 mb-1">PIN നമ്പർ നൽകുക</label>
+        <input type="password" id="loginPinInput" inputmode="numeric" placeholder="****" class="w-full border rounded-xl px-3 py-2.5 text-center text-xl tracking-widest">
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeModal('loginModal')" class="w-1/2 py-2.5 rounded-xl bg-slate-100 font-bold text-slate-600">റദ്ദാക്കുക</button>
+        <button onclick="submitLogin()" class="w-1/2 py-2.5 rounded-xl bg-emerald-700 text-white font-bold">പ്രവേശിക്കുക</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Entry Modal -->
+  <div id="paymentModal" class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-start border-b pb-3 mb-3">
+        <div>
+          <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded" id="payHouseCode">MPT001</span>
+          <h3 class="text-lg font-bold text-slate-900 mt-1" id="payHouseName">വീട്ടുപേര്</h3>
+        </div>
+        <button onclick="closeModal('paymentModal')" class="text-slate-400 text-2xl leading-none">&times;</button>
+      </div>
+
+      <div id="payStatusBox" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 mb-4 text-sm"></div>
+
+      <div id="perunnalFields" class="hidden space-y-3 mb-3">
+        <div class="flex items-center justify-between bg-amber-50 p-3 rounded-xl border border-amber-200">
+          <div>
+            <div class="text-xs font-bold text-amber-900">18+ പുരുഷന്മാരുടെ എണ്ണം</div>
+            <div class="text-xs text-amber-700">ആകെ വിഹിതം: <span id="perunnalTargetCalc" class="font-bold">₹500</span></div>
+          </div>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="changeMaleCount(-1)" class="w-8 h-8 rounded-full bg-white border border-amber-400 font-bold text-lg">-</button>
+            <span id="payMaleCount" class="font-bold text-lg w-6 text-center">1</span>
+            <button type="button" onclick="changeMaleCount(1)" class="w-8 h-8 rounded-full bg-amber-600 text-white font-bold text-lg">+</button>
+          </div>
+        </div>
+        <input type="text" id="payPerunnalNames" placeholder="പണം തന്നവരുടെ പേരുകൾ (നിർബന്ധമില്ല)..." class="w-full border rounded-xl px-3 py-2 text-base">
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">ഇപ്പോൾ തന്ന പണം (₹ Amount) *</label>
+          <input type="number" id="payAmountInput" inputmode="numeric" onkeyup="updateLiveAutoSplitPreview()" onchange="updateLiveAutoSplitPreview()" placeholder="തുക അടിക്കുക (ഉദാ: 2500)" 
+            class="w-full border-2 border-emerald-500 rounded-xl px-4 py-3 text-2xl font-bold text-emerald-900 focus:outline-none">
+          <div id="liveSplitPreview" class="hidden mt-2 p-2.5 rounded-lg text-xs font-bold"></div>
+          <div class="flex gap-2 mt-2">
+            <button type="button" onclick="setQuickAmount(500)" class="flex-1 bg-slate-100 hover:bg-slate-200 py-1.5 rounded-lg text-xs font-bold">₹500</button>
+            <button type="button" onclick="setQuickAmount(1000)" class="flex-1 bg-slate-100 hover:bg-slate-200 py-1.5 rounded-lg text-xs font-bold">₹1000</button>
+            <button type="button" onclick="setQuickAmount(2500)" class="flex-1 bg-emerald-50 text-emerald-800 border border-emerald-200 py-1.5 rounded-lg text-xs font-bold">₹2500</button>
+            <button type="button" onclick="setQuickAmount(3000)" class="flex-1 bg-blue-50 text-blue-800 border border-blue-200 py-1.5 rounded-lg text-xs font-bold">₹3000</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">പെയ്മെന്റ് രീതി</label>
+            <select id="payModeSelect" class="w-full border rounded-xl px-3 py-2 text-sm font-bold bg-white">
+              <option value="Cash">💵 ക്യാഷ് (Cash)</option>
+              <option value="GPay/UPI">📱 GPay / Bank</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">വാട്സാപ്പ് നമ്പർ</label>
+            <input type="tel" id="payPhoneInput" inputmode="tel" placeholder="മൊബൈൽ നമ്പർ" class="w-full border rounded-xl px-3 py-2 text-sm">
+          </div>
+        </div>
+      </div>
+
+      <button onclick="processPayment()" id="savePayBtn" class="w-full mt-5 emerald-grad text-white py-3.5 rounded-xl font-bold text-base shadow-md">
+        ✅ സേവ് ചെയ്യുക & റെസീപ്റ്റ് എടുക്കുക
+      </button>
+    </div>
+  </div>
+
+  <!-- Add New House Modal -->
+  <div id="addHouseModal" class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
+      <h3 class="text-lg font-bold text-slate-800" id="addHouseTitle">പുതിയ വീട് ചേർക്കുക</h3>
+      <select id="newHouseWard" class="w-full border rounded-xl px-3 py-2 text-sm">
+        <option value="MPT">MPT (മഞ്ഞപ്പറ്റ)</option><option value="TDL">TDL (തടത്തിൽ)</option>
+        <option value="KP1">KP1 (കാരിപറമ്പ് 1)</option><option value="KP2">KP2 (കാരിപറമ്പ് 2)</option>
+        <option value="NKN">NKN (നെല്ലിക്കുന്ന്)</option><option value="MKD">MKD (മരതക്കോട്)</option>
+        <option value="PKM">PKM (പാണ്ടികുളം)</option><option value="ALL">ALL (അനുഭാവി)</option>
+      </select>
+      <input type="text" id="newHouseCode" placeholder="വീട് നമ്പർ / കോഡ് (ഉദാ: MPT036)" class="w-full border rounded-xl px-3 py-2 text-sm uppercase">
+      <input type="text" id="newHouseName" placeholder="ഗൃഹനാഥന്റെ പേര് *" class="w-full border rounded-xl px-3 py-2 text-sm">
+      <input type="tel" id="newHousePhone" placeholder="മൊബൈൽ നമ്പർ" class="w-full border rounded-xl px-3 py-2 text-sm">
+      <div id="newHouseQuotaWrap">
+        <input type="number" id="newHouseQuota" value="2500" placeholder="വാർഷിക വിഹിതം" class="w-full border rounded-xl px-3 py-2 text-sm">
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeModal('addHouseModal')" class="w-1/2 py-2.5 bg-slate-100 rounded-xl font-bold text-sm">റദ്ദാക്കുക</button>
+        <button onclick="submitNewHouse()" class="w-1/2 py-2.5 bg-emerald-700 text-white rounded-xl font-bold text-sm">ചേർക്കുക</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Office Edit House Modal -->
+  <div id="editHouseModal" class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
+      <h3 class="text-lg font-bold text-slate-800">🏛️ ഓഫീസ് എഡിറ്റ് (<span id="editHouseCodeDisplay"></span>)</h3>
+      <select id="editHouseWard" class="w-full border rounded-xl px-3 py-2 text-sm">
+        <option value="MPT">MPT</option><option value="TDL">TDL (തടത്തിൽ)</option><option value="KP1">KP1</option>
+        <option value="KP2">KP2</option><option value="NKN">NKN</option><option value="MKD">MKD</option>
+        <option value="PKM">PKM</option><option value="ALL">ALL</option>
+      </select>
+      <input type="text" id="editHouseName" class="w-full border rounded-xl px-3 py-2 text-sm">
+      <input type="number" id="editHouseQuota" class="w-full border-2 border-amber-500 rounded-xl px-3 py-2 text-base font-bold">
+      <div class="grid grid-cols-2 gap-2">
+        <input type="number" id="editHouseMales" class="w-full border rounded-xl px-3 py-2 text-sm">
+        <input type="tel" id="editHousePhone" class="w-full border rounded-xl px-3 py-2 text-sm">
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeModal('editHouseModal')" class="w-1/2 py-2.5 bg-slate-100 rounded-xl font-bold text-sm">റദ്ദാക്കുക</button>
+        <button onclick="submitEditHouse()" class="w-1/2 py-2.5 bg-amber-600 text-white rounded-xl font-bold text-sm">അപ്ഡേറ്റ്</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div id="receiptModal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4">
+      <div id="receiptCard" class="bg-white border-2 border-emerald-700 rounded-xl p-4 text-center">
+        <div class="text-xs font-bold text-emerald-700">ബിസ്മില്ലാഹി റഹ്‌മാനി റഹീം</div>
+        <h3 class="text-base font-bold text-slate-900 mt-0.5">ഉഗ്രപുരം മഞ്ഞപ്പറ്റ ജുമാ മസ്‌ജിദ്</h3>
+        <p class="text-xs text-slate-500 border-b pb-2 mb-3">ദർസ് കമ്മിറ്റി സംഭാവന റെസീപ്റ്റ്</p>
+        <div class="flex justify-between text-xs text-slate-500 mb-2">
+          <span>No: <strong id="recNo" class="text-slate-800"></strong></span>
+          <span id="recDate"></span>
+        </div>
+        <div class="bg-emerald-50 rounded-lg p-3 mb-3 text-left">
+          <div class="text-xs text-slate-500">വീട് നമ്പർ & പേര്:</div>
+          <div class="font-bold text-base text-slate-900"><span id="recCode"></span> - <span id="recName"></span></div>
+          <div class="text-xs text-emerald-800 font-semibold mt-1" id="recType"></div>
+        </div>
+        <div class="py-2 border-y border-dashed border-slate-300 my-2">
+          <div class="text-xs text-slate-500">സ്വീകരിച്ച തുക (<span id="recPayMode">Cash</span>)</div>
+          <div class="text-3xl font-bold text-emerald-700" id="recAmount">₹0</div>
+        </div>
+        <div class="flex justify-between text-xs mt-3 text-slate-700">
+          <span>ആകെ അടച്ചത്: <strong id="recTotalPaid">₹0</strong></span>
+          <span id="recBalanceText" class="font-bold">ബാക്കി: ₹0</span>
+        </div>
+        <div class="text-[11px] text-slate-400 mt-3 pt-2 border-t">കൈപ്പറ്റിയത്: <span id="recCollector"></span></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <button onclick="shareOnWhatsApp()" class="bg-green-600 text-white py-3 rounded-xl font-bold text-sm">💬 WhatsApp അയക്കുക</button>
+        <button onclick="downloadReceiptImage()" class="bg-slate-800 text-white py-3 rounded-xl font-bold text-sm">📥 ഇമേജ് സേവ്</button>
+      </div>
+      <button onclick="openTokenFromReceipt()" class="w-full mt-2 bg-amber-100 hover:bg-amber-200 text-amber-900 py-2.5 rounded-xl font-bold text-xs">
+        🎫 ഇദ്ദേഹത്തിന് ഫുഡ് / നേർച്ച ടോക്കൺ നൽകുക
+      </button>
+      <button onclick="closeModal('receiptModal')" class="w-full mt-2 py-2 text-xs font-bold text-slate-500">അടയ്ക്കുക</button>
+    </div>
+  </div>
+
+  <script>
+    let publicPortalConfig = {};
+    let appData = { settings: {}, collectors: [], houses: [], transactions: [], ledgerEntries: [], registrations: [] };
+    let currentUser = null;
+    let sessionPin = '';
+    let collectionMode = 'DARS';
+    let selectedHouse = null;
+    let editingHouseCode = '';
+    let lastReceipt = null;
+    let currentTokenTarget = null;
+    let loginRole = 'collector';
+
+    const WARD_NAMES = {
+      'MPT': '1. മഞ്ഞപ്പറ്റ (MPT)', 'TDL': '2. തടത്തിൽ (TDL)', 'KP1': '3. കാരിപറമ്പ് 1 (KP1)',
+      'KP2': '4. കാരിപറമ്പ് 2 (KP2)', 'NKN': '5. നെല്ലിക്കുന്ന് (NKN)', 'MKD': '6. മരതക്കോട് (MKD)',
+      'PKM': '7. പാണ്ടികുളം (PKM)', 'ALL': '8. അനുഭാവികൾ', 'SPECIAL': 'സ്പെഷ്യൽ / അതിഥി'
+    };
+
+    window.onload = () => {
+      document.getElementById('ledDate').valueAsDate = new Date();
+      loadPublicHome();
+    };
+
+    function loadPublicHome() {
+      google.script.run.withSuccessHandler(res => {
+        publicPortalConfig = res;
+        document.getElementById('hdrYear').innerText = res.academicYear || '2026-27';
+        document.getElementById('hdrMainTitle').innerText = res.heroTitle || 'ഉഗ്രപുരം മഞ്ഞപ്പറ്റ ജുമാ മസ്‌ജിദ്';
+        document.getElementById('heroDisplayTitle').innerText = res.heroTitle || 'ഉഗ്രപുരം മഞ്ഞപ്പറ്റ ജുമാ മസ്‌ജിദ്';
+        document.getElementById('heroDisplaySubtitle').innerText = res.heroSubtitle || '';
+
+        const img = document.getElementById('heroBannerImg');
+        if (res.heroImage && (res.heroImage.startsWith('http') || res.heroImage.startsWith('data:image'))) {
+          img.src = res.heroImage; img.classList.remove('hidden');
+          document.getElementById('heroOverlay').className = 'bg-gradient-to-t from-black/85 via-black/45 to-emerald-950/30 p-5 flex flex-col justify-end';
+        } else {
+          img.classList.add('hidden');
+          document.getElementById('heroOverlay').className = 'p-5 sm:p-6';
+        }
+
+        if (res.breakingNewsActive && res.breakingNewsText) {
+          document.getElementById('breakingNewsBar').classList.remove('hidden');
+          document.getElementById('breakingNewsDisplay').innerText = res.breakingNewsText;
+        } else {
+          document.getElementById('breakingNewsBar').classList.add('hidden');
+        }
+
+        if (res.regActive && res.regFields) {
+          document.getElementById('publicRegistrationCard').classList.remove('hidden');
+          document.getElementById('pubRegTitle').innerText = res.regTitle || 'പരിപാടി രജിസ്ട്രേഷൻ';
+          document.getElementById('pubRegDesc').innerText = res.regDesc || '';
+          const fields = res.regFields.split(',').map(f => f.trim()).filter(Boolean);
+          document.getElementById('pubRegDynamicFields').innerHTML = fields.map((f, idx) => `
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">${f} *</label>
+              <input type="text" data-field-label="${f}" id="regField_${idx}" placeholder="${f} നൽകുക" class="reg-dynamic-input w-full border rounded-xl px-3 py-2 text-sm">
+            </div>`).join('');
+        } else {
+          document.getElementById('publicRegistrationCard').classList.add('hidden');
+        }
+
+        document.getElementById('loadingOverlay').classList.add('hidden');
+      }).getInitialPublicInfo();
+    }
+
+    function handleDriveImageUpload(input, hiddenInputId, previewImgId, callback) {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        alert('ദയവായി 5MB-യിൽ താഴെയുള്ള ചിത്രം തിരഞ്ഞെടുക്കുക.');
+        input.value = ''; return;
+      }
+      const isPng = file.type === 'image/png';
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 1200;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.88);
+          document.getElementById(hiddenInputId).value = dataUrl;
+          if (previewImgId) {
+            const prev = document.getElementById(previewImgId);
+            prev.src = dataUrl; prev.classList.remove('hidden');
+          }
+          if (callback) callback();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearHeroImage() {
+      document.getElementById('setHeroImageBase64').value = '';
+      document.getElementById('heroPreviewImg').src = '';
+      document.getElementById('heroPreviewImg').classList.add('hidden');
+    }
+
+    function submitRegistrationForm() {
+      const inputs = document.querySelectorAll('.reg-dynamic-input');
+      let fieldsData = {};
+      for (let inp of inputs) {
+        const val = inp.value.trim();
+        if (!val) { alert(`"${inp.dataset.fieldLabel}" നിർബന്ധമായും പൂരിപ്പിക്കുക!`); return; }
+        fieldsData[inp.dataset.fieldLabel] = val;
+      }
+      const btn = document.getElementById('pubRegSubmitBtn');
+      btn.disabled = true; btn.innerText = 'സമർപ്പിക്കുന്നു...';
+
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false; btn.innerText = '✅ രജിസ്ട്രേഷൻ സമർപ്പിക്കുക';
+        if (res.success) {
+          alert(`രജിസ്ട്രേഷൻ വിജയകരമായി പൂർത്തിയായി! (Reg ID: ${res.regId})`);
+          inputs.forEach(i => i.value = '');
+        }
+      }).submitPublicRegistration({ eventTitle: publicPortalConfig.regTitle || 'Event Registration', fields: fieldsData });
+    }
+
+    function renderTokenOnCanvas(canvasId, houseObj, bgSrc, cfgStr, titleText) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      let cfg = { codeX: 50, codeY: 42, nameX: 50, nameY: 56, metaX: 50, metaY: 70, color: '#064e3b', fontSize: 28, showMembers: false };
+      try { if (cfgStr) cfg = Object.assign(cfg, JSON.parse(cfgStr)); } catch(e) {}
+
+      const drawTextOverlay = () => {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = cfg.color || '#064e3b';
+        ctx.font = `bold ${Number(cfg.fontSize) + 4}px "Anek Malayalam", sans-serif`;
+        ctx.fillText(houseObj.code, canvas.width * 0.5, canvas.height * (cfg.codeY / 100));
+        ctx.font = `bold ${cfg.fontSize}px "Anek Malayalam", sans-serif`;
+        ctx.fillText(houseObj.name, canvas.width * 0.5, canvas.height * (cfg.nameY / 100));
+        ctx.font = `600 ${Math.max(16, Number(cfg.fontSize) - 8)}px "Anek Malayalam", sans-serif`;
+        const showMem = (cfg.showMembers === true);
+        const wardText = WARD_NAMES[houseObj.ward] || houseObj.ward;
+        const finalMetaText = showMem ? `${wardText} • അംഗങ്ങൾ: ${houseObj.maleCount || 1}` : wardText;
+        ctx.fillText(finalMetaText, canvas.width * 0.5, canvas.height * (cfg.metaY / 100));
+      };
+
+      if (bgSrc && (bgSrc.startsWith('http') || bgSrc.startsWith('data:image'))) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          drawTextOverlay();
+        };
+        img.src = bgSrc;
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, '#ecfdf5'); grad.addColorStop(1, '#fef3c7');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#047857'; ctx.lineWidth = 10;
+        ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#065f46';
+        ctx.font = 'bold 20px "Anek Malayalam", sans-serif';
+        ctx.fillText('ഉഗ്രപുരം മഞ്ഞപ്പറ്റ ജുമാ മസ്‌ജിദ്', canvas.width / 2, 55);
+        ctx.fillStyle = '#b45309';
+        ctx.font = 'bold 18px "Anek Malayalam", sans-serif';
+        ctx.fillText(titleText || 'ബദർ ആണ്ട് നേർച്ച - ഫുഡ് ടോക്കൺ', canvas.width / 2, 85);
+        drawTextOverlay();
+      }
+    }
+
+    function openTokenModalForHouse(houseObj) {
+      currentTokenTarget = houseObj;
+      const bg = appData.settings.tokenBgImage || publicPortalConfig.tokenBgImage || '';
+      const cfg = appData.settings.tokenConfig || publicPortalConfig.tokenConfig || '';
+      const title = appData.settings.tokenTitle || publicPortalConfig.tokenTitle || 'ബദർ ആണ്ട് നേർച്ച ടോക്കൺ';
+      document.getElementById('tokModalHeading').innerText = '🎫 ' + title;
+      document.getElementById('tokenModal').classList.remove('hidden');
+      renderTokenOnCanvas('finalTokenCanvas', houseObj, bg, cfg, title);
+    }
+
+    function openTokenFromReceipt() {
+      if (!lastReceipt) return;
+      closeModal('receiptModal');
+      openTokenModalForHouse({
+        code: lastReceipt.houseCode || 'SPL',
+        name: lastReceipt.houseName,
+        ward: lastReceipt.ward || 'SPECIAL',
+        maleCount: lastReceipt.maleCount || 1,
+        phone: lastReceipt.phone || ''
+      });
+    }
+
+    function downloadTokenCard() {
+      const link = document.createElement('a');
+      link.download = `Token_${currentTokenTarget.code}.png`;
+      link.href = document.getElementById('finalTokenCanvas').toDataURL('image/png');
+      link.click();
+    }
+
+    function shareTokenWhatsApp() {
+      downloadTokenCard();
+      const title = appData.settings.tokenTitle || publicPortalConfig.tokenTitle || 'ബദർ ആണ്ട് നേർച്ച ടോക്കൺ';
+      const msg = `അസ്സലാമു അലൈക്കും ${currentTokenTarget.name} (${currentTokenTarget.code}),\nഉഗ്രപുരം മഞ്ഞപ്പറ്റ ജുമാ മസ്‌ജിദ് - *${title}* കാർഡ് ഇതോടൊപ്പം അയക്കുന്നു.`;
+      let phone = (currentTokenTarget.phone || '').replace(/\D/g, '');
+      if (phone.length === 10) phone = '91' + phone;
+      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function updateTokenDesignerPreview() {
+      const cfg = JSON.stringify({
+        codeY: document.getElementById('tokCodeY').value, nameY: document.getElementById('tokNameY').value,
+        metaY: document.getElementById('tokMetaY').value, color: document.getElementById('tokColor').value,
+        fontSize: document.getElementById('tokFontSize').value,
+        showMembers: document.getElementById('setTokenShowMembers').checked
+      });
+      renderTokenOnCanvas('designerPreviewCanvas', { code: 'MPT001', name: 'ഉമ്മർ കുട്ടശ്ശേരി', ward: 'MPT', maleCount: 2 }, document.getElementById('setTokenBgBase64').value, cfg, document.getElementById('setTokenTitle').value);
+    }
+
+    // ==================== SPECIAL DONATION ====================
+    function openSpecialDonationModal() {
+      document.getElementById('splName').value = '';
+      document.getElementById('splAmount').value = '';
+      document.getElementById('splPhone').value = '';
+      document.getElementById('splTokenCount').value = '1';
+      document.getElementById('specialDonationModal').classList.remove('hidden');
+    }
+
+    function submitSpecialDonation() {
+      const name = document.getElementById('splName').value.trim();
+      const amount = Number(document.getElementById('splAmount').value);
+      if (!name || !amount || amount <= 0) { alert('പേരും ശരിയായ തുകയും നൽകുക!'); return; }
+
+      const btn = document.getElementById('saveSplBtn');
+      btn.disabled = true; btn.innerText = 'സേവ് ചെയ്യുന്നു...';
+
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false; btn.innerText = '✅ സേവ് & റെസീപ്റ്റ് എടുക്കുക';
+        if (res.success) {
+          closeModal('specialDonationModal');
+          lastReceipt = res.receipt;
+          showReceiptModal(res.receipt);
+          refreshSessionData();
+        }
+      }).saveSpecialDonation({
+        name: name,
+        ward: document.getElementById('splWard').value,
+        purpose: document.getElementById('splPurpose').value.trim(),
+        amount: amount,
+        tokenCount: document.getElementById('splTokenCount').value,
+        payMode: document.getElementById('splPayMode').value,
+        phone: document.getElementById('splPhone').value.trim(),
+        collectorId: currentUser.role === 'admin' ? 'OFFICE' : currentUser.data.id,
+        collectorName: currentUser.role === 'admin' ? 'ഓഫീസ് അഡ്മിൻ' : currentUser.data.name
+      });
+    }
+
+    // ==================== PUBLIC PORTAL LOOKUP ====================
+    function checkPublicHouse() {
+      const code = document.getElementById('publicExactCodeInput').value.trim().toUpperCase();
+      const container = document.getElementById('publicResults');
+      if (!code) { alert('കൃത്യമായ വീട് നമ്പർ നൽകുക!'); return; }
+
+      container.innerHTML = '<p class="text-xs text-slate-500 text-center py-3">പരിശോധിക്കുന്നു...</p>';
+      google.script.run.withSuccessHandler(res => {
+        if (!res.found) {
+          container.innerHTML = '<div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 text-center">ഈ വീട് നമ്പർ കണ്ടെത്താനായില്ല.</div>';
+          return;
+        }
+        const h = res.house;
+        const darsDiff = h.quota - h.monthlyPaid;
+        let darsBadge = h.quota === 0 ? `<span class="bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded font-bold">അനുഭാവി</span>`
+          : darsDiff === 0 ? `<span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded font-bold">✅ വിഹിതം പൂർത്തിയായി</span>`
+          : darsDiff < 0 ? `<span class="bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded font-bold">🌟 അധികമായി അടച്ചു: +₹${Math.abs(darsDiff)}</span>`
+          : `<span class="bg-rose-100 text-rose-800 text-xs px-2 py-0.5 rounded font-bold">ബാക്കി: ₹${darsDiff}</span>`;
+
+        let tokenBtn = '';
+        if (publicPortalConfig.tokenActive) {
+          if (publicPortalConfig.tokenRequirePaid && h.monthlyPaid <= 0 && h.perunnalPaid <= 0) {
+            tokenBtn = `<div class="mt-3 p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 text-center">🔒 സംഭാവന അടച്ച ശേഷം ഇവിടെ നിന്നും ടോക്കൺ ഡൗൺലോഡ് ചെയ്യാവുന്നതാണ്.</div>`;
+          } else {
+            tokenBtn = `<button onclick='openTokenModalForHouse(${JSON.stringify(h)})' class="w-full mt-3 gold-grad text-white py-2.5 rounded-xl font-bold text-xs shadow">🎫 ${publicPortalConfig.tokenTitle || 'നേർച്ച / ഫുഡ് ടോക്കൺ എടുക്കുക'}</button>`;
+          }
+        }
+
+        const recHtml = (h.receipts && h.receipts.length > 0)
+          ? `<div class="mt-3 pt-2 border-t text-xs"><div class="font-bold text-slate-600 mb-1">അടച്ച റെസീപ്റ്റുകൾ:</div>` + h.receipts.map(r => `<div class="flex justify-between py-1 border-b border-slate-100"><span>${r.receiptNo} (${r.date.split(' ')[0]}) - ${r.type}</span><strong>₹${r.amount}</strong></div>`).join('') + `</div>`
+          : '';
+
+        container.innerHTML = `
+          <div class="border border-emerald-200 rounded-xl p-4 bg-emerald-50/40">
+            <div class="flex justify-between items-start mb-3">
+              <div>
+                <span class="text-xs font-bold text-emerald-700">${h.code} (${WARD_NAMES[h.ward] || h.ward})</span>
+                <div class="font-bold text-base text-slate-900">${h.name}</div>
+              </div>
+              ${darsBadge}
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs bg-white p-3 rounded-lg border">
+              <div>
+                <div class="text-slate-400">ദർസ് വാർഷിക വിഹിതം (₹${h.quota})</div>
+                <div class="font-bold text-sm text-emerald-800">അടച്ചത്: ₹${h.monthlyPaid}</div>
+              </div>
+              <div>
+                <div class="text-slate-400">പെരുന്നാൾ സംഭാവന</div>
+                <div class="font-bold text-sm text-amber-700">അടച്ചത്: ₹${h.perunnalPaid}</div>
+              </div>
+            </div>
+            ${tokenBtn}
+            ${recHtml}
+          </div>`;
+      }).lookupPublicHouseExact(code);
+    }
+
+    // ==================== AUTH & SESSION ====================
+    function openLoginModal(role) {
+      loginRole = role;
+      document.getElementById('loginPinInput').value = '';
+      if (role === 'collector') {
+        document.getElementById('loginModalTitle').innerText = 'ഏരിയ പിരിവുകാരൻ ലോഗിൻ';
+        document.getElementById('collectorSelectWrap').classList.remove('hidden');
+        document.getElementById('loginCollectorSelect').innerHTML = (publicPortalConfig.collectors || []).map(c => `<option value="${c.id}">${c.name} [${c.ward}]</option>`).join('');
+      } else {
+        document.getElementById('loginModalTitle').innerText = '🏛️ ഓഫീസ് മാസ്റ്റർ അഡ്മിൻ ലോഗിൻ';
+        document.getElementById('collectorSelectWrap').classList.add('hidden');
+      }
+      document.getElementById('loginModal').classList.remove('hidden');
+    }
+
+    function submitLogin() {
+      const pin = document.getElementById('loginPinInput').value.trim();
+      if (!pin) { alert('PIN നൽകുക!'); return; }
+      const colId = loginRole === 'collector' ? document.getElementById('loginCollectorSelect').value : '';
+
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+      google.script.run.withSuccessHandler(res => {
+        document.getElementById('loadingOverlay').classList.add('hidden');
+        if (!res.success) { alert(res.message); return; }
+        appData = res; currentUser = res.user; sessionPin = pin;
+        closeModal('loginModal');
+        document.getElementById('homeView').classList.add('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+
+        if (currentUser.role === 'admin') {
+          document.getElementById('adminView').classList.remove('hidden');
+          renderAdminDashboard();
+        } else {
+          document.getElementById('collectorView').classList.remove('hidden');
+          document.getElementById('colWardBadge').innerText = 'WARD: ' + currentUser.data.ward;
+          document.getElementById('colNameDisplay').innerText = currentUser.data.name;
+          renderCollectorList();
+        }
+      }).authenticateAndFetch(loginRole, colId, pin);
+    }
+
+    function refreshSessionData() {
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+      const colId = currentUser.role === 'collector' ? currentUser.data.id : '';
+      google.script.run.withSuccessHandler(res => {
+        document.getElementById('loadingOverlay').classList.add('hidden');
+        if (res.success) {
+          appData = res;
+          if (currentUser.role === 'collector') renderCollectorList();
+          if (currentUser.role === 'admin') renderAdminDashboard();
+        }
+      }).authenticateAndFetch(currentUser.role, colId, sessionPin);
+    }
+
+    function logout() {
+      currentUser = null; sessionPin = '';
+      document.getElementById('collectorView').classList.add('hidden');
+      document.getElementById('adminView').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+      loadPublicHome();
+    }
+
+    // ==================== COLLECTOR WORKFLOW ====================
+    function switchCollectionMode(mode) {
+      collectionMode = mode;
+      document.getElementById('tabDars').className = mode === 'DARS' ? 'py-2.5 rounded-lg font-bold text-sm bg-emerald-700 text-white shadow-sm' : 'py-2.5 rounded-lg font-bold text-sm text-slate-700';
+      document.getElementById('tabPerunnal').className = mode === 'PERUNNAL' ? 'py-2.5 rounded-lg font-bold text-sm gold-grad text-white shadow-sm' : 'py-2.5 rounded-lg font-bold text-sm text-slate-700';
+      renderCollectorList();
+    }
+
+    function renderCollectorList() {
+      const col = currentUser.data;
+      const cashCollected = appData.transactions.filter(t => t.payMode === 'Cash').reduce((sum, t) => sum + t.amount, 0);
+      const latestCol = appData.collectors[0] || col;
+      document.getElementById('colCashInHand').innerText = '₹' + Math.max(0, cashCollected - latestCol.settledCash);
+
+      const q = document.getElementById('colSearchInput').value.trim().toLowerCase();
+      let list = appData.houses;
+      if (q) list = list.filter(h => h.code.toLowerCase().includes(q) || h.name.toLowerCase().includes(q));
+
+      const rate = Number(appData.settings.perunnalRate) || 500;
+      const tokenOn = appData.settings.tokenActive === 'true';
+
+      document.getElementById('collectorHouseList').innerHTML = list.map(h => {
+        const diff = h.quota - h.monthlyPaid;
+        let statusHtml = '';
+        if (collectionMode === 'DARS') {
+          if (h.quota === 0) statusHtml = `<span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">അനുഭാവി: ₹${h.monthlyPaid}</span>`;
+          else if (diff === 0) statusHtml = `<span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">✅ പൂർത്തിയായി (₹${h.monthlyPaid})</span>`;
+          else if (diff < 0) statusHtml = `<span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">🌟 അധികമായി അടച്ചു (+₹${Math.abs(diff)})</span>`;
+          else statusHtml = `<span class="text-xs font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded">തരാനുള്ള ബാക്കി: ₹${diff}</span>`;
+        } else {
+          statusHtml = `<span class="text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded">പെരുന്നാൾ: ₹${h.perunnalPaid} / ₹${h.maleCount * rate}</span>`;
+        }
+
+        const reminderBtn = (diff > 0) 
+          ? `<button onclick='sendWhatsAppReminder(${JSON.stringify(h)}, ${diff})' class="bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg text-[11px] font-bold">⏰ റിമൈൻഡർ</button>` 
+          : '';
+
+        return `
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex justify-between items-center">
+            <div onclick="openPaymentModal('${h.code}')" class="cursor-pointer flex-1">
+              <div class="text-xs font-bold text-emerald-700">${h.code}</div>
+              <div class="font-bold text-base text-slate-900">${h.name}</div>
+              <div class="mt-1">${statusHtml}</div>
+            </div>
+            <div class="flex flex-col gap-1.5 text-right">
+              <button onclick="openPaymentModal('${h.code}')" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">പണം ചേർക്കുക</button>
+              <div class="flex gap-1 justify-end">
+                ${reminderBtn}
+                ${tokenOn ? `<button onclick='openTokenModalForHouse(${JSON.stringify(h)})' class="bg-amber-100 text-amber-900 px-2.5 py-1 rounded-lg text-[11px] font-bold">🎫 ടോക്കൺ</button>` : ''}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function sendWhatsAppReminder(h, balance) {
+      let msg = (appData.settings.reminderTemplate || 'അസ്സലാമു അലൈക്കും {name} ({code}), വാർഷിക സംഭാവനയിൽ ₹{balance} ബാക്കിയുണ്ട്.')
+        .replace(/{name}/g, h.name).replace(/{code}/g, h.code)
+        .replace(/{balance}/g, balance).replace(/{academicYear}/g, appData.settings.academicYear || '2026-27');
+      let phone = (h.phone || '').replace(/\D/g, '');
+      if (phone.length === 10) phone = '91' + phone;
+      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function openPaymentModal(code) {
+      selectedHouse = appData.houses.find(h => h.code === code);
+      if (!selectedHouse) return;
+      document.getElementById('payHouseCode').innerText = selectedHouse.code;
+      document.getElementById('payHouseName').innerText = selectedHouse.name;
+      document.getElementById('payAmountInput').value = '';
+      document.getElementById('payPhoneInput').value = selectedHouse.phone || '';
+      document.getElementById('payModeSelect').value = 'Cash';
+      document.getElementById('liveSplitPreview').classList.add('hidden');
+
+      if (collectionMode === 'DARS') {
+        document.getElementById('perunnalFields').classList.add('hidden');
+        const diff = selectedHouse.quota - selectedHouse.monthlyPaid;
+        let boxHtml = `<div class="flex justify-between text-xs text-slate-600 mb-1"><span>വാർഷിക വിഹിതം: <strong>₹${selectedHouse.quota}</strong></span><span>ഇതുവരെ അടച്ചത്: <strong>₹${selectedHouse.monthlyPaid}</strong></span></div>`;
+        if (selectedHouse.quota === 0) boxHtml += `<div class="text-blue-700 font-bold text-sm mt-1">അനുഭാവി (നൽകുന്ന തുക നേരിട്ട് സംഭാവനയായി ചേരും)</div>`;
+        else if (diff > 0) boxHtml += `<div class="text-rose-600 font-bold text-base mt-1">ഇനി തരാനുള്ള ബാക്കി: ₹${diff}</div>`;
+        else if (diff === 0) boxHtml += `<div class="text-emerald-700 font-bold text-sm mt-1">✅ വാർഷിക വിഹിതം പൂർത്തിയായി. ഇനി നൽകുന്നത് 'അധിക സംഭാവന' ആയി ചേരും.</div>`;
+        else boxHtml += `<div class="text-blue-700 font-bold text-sm mt-1">🌟 അധികമായി അടച്ചത്: +₹${Math.abs(diff)}</div>`;
+        document.getElementById('payStatusBox').innerHTML = boxHtml;
+      } else {
+        document.getElementById('perunnalFields').classList.remove('hidden');
+        document.getElementById('payMaleCount').innerText = selectedHouse.maleCount || 1;
+        document.getElementById('payPerunnalNames').value = '';
+        updatePerunnalCalc();
+      }
+      document.getElementById('paymentModal').classList.remove('hidden');
+    }
+
+    function updateLiveAutoSplitPreview() {
+      const box = document.getElementById('liveSplitPreview');
+      const amt = Number(document.getElementById('payAmountInput').value);
+      if (!amt || amt <= 0 || collectionMode !== 'DARS' || !selectedHouse) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      if (selectedHouse.quota === 0) {
+        box.className = 'mt-2 p-2.5 rounded-lg text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200';
+        box.innerText = `🌟 അനുഭാവി സംഭാവന: ആകെ ₹${selectedHouse.monthlyPaid + amt}`;
+        return;
+      }
+      const newTotal = selectedHouse.monthlyPaid + amt;
+      const diff = selectedHouse.quota - newTotal;
+      if (diff > 0) {
+        box.className = 'mt-2 p-2.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200';
+        box.innerText = `⏳ ഈ തുക ചേർത്താൽ ആകെ ₹${newTotal} ആകും. ഇനി ബാക്കി: ₹${diff}`;
+      } else if (diff === 0) {
+        box.className = 'mt-2 p-2.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        box.innerText = `✅ ഈ തുക ചേർത്താൽ വാർഷിക വിഹിതം (₹${selectedHouse.quota}) പൂർത്തിയാകും!`;
+      } else {
+        box.className = 'mt-2 p-2.5 rounded-lg text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200';
+        box.innerText = `🌟 വാർഷിക വിഹിതം ₹${selectedHouse.quota} പൂർത്തിയാകുകയും, +₹${Math.abs(diff)} 'അധിക സംഭാവന' ആയി രേഖപ്പെടുത്തുകയും ചെയ്യും!`;
+      }
+    }
+
+    function changeMaleCount(delta) {
+      let count = Math.max(1, Number(document.getElementById('payMaleCount').innerText) + delta);
+      document.getElementById('payMaleCount').innerText = count;
+      updatePerunnalCalc();
+    }
+
+    function updatePerunnalCalc() {
+      const count = Number(document.getElementById('payMaleCount').innerText);
+      const rate = Number(appData.settings.perunnalRate) || 500;
+      const target = count * rate;
+      const bal = Math.max(0, target - selectedHouse.perunnalPaid);
+      document.getElementById('perunnalTargetCalc').innerText = '₹' + target;
+      document.getElementById('payStatusBox').innerHTML = `18+ പുരുഷന്മാർ: <strong>${count}</strong> (₹${target}) | അടച്ചത്: <strong>₹${selectedHouse.perunnalPaid}</strong> | ബാക്കി: <strong class="text-amber-700">₹${bal}</strong>`;
+    }
+
+    function setQuickAmount(amt) {
+      document.getElementById('payAmountInput').value = amt;
+      updateLiveAutoSplitPreview();
+    }
+
+    function processPayment() {
+      const amount = Number(document.getElementById('payAmountInput').value);
+      if (!amount || amount <= 0) { alert('ശരിയായ തുക നൽകുക!'); return; }
+      const btn = document.getElementById('savePayBtn');
+      btn.disabled = true; btn.innerText = 'സേവ് ചെയ്യുന്നു...';
+
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false; btn.innerText = '✅ സേവ് ചെയ്യുക & റെസീപ്റ്റ് എടുക്കുക';
+        if (res.success) {
+          closeModal('paymentModal');
+          lastReceipt = res.receipt;
+          showReceiptModal(res.receipt);
+          refreshSessionData();
+        }
+      }).savePayment({
+        houseCode: selectedHouse.code, type: collectionMode, amount: amount,
+        payMode: document.getElementById('payModeSelect').value,
+        phone: document.getElementById('payPhoneInput').value.trim(),
+        detail: collectionMode === 'PERUNNAL' ? document.getElementById('payPerunnalNames').value.trim() : '',
+        maleCount: Number(document.getElementById('payMaleCount').innerText) || selectedHouse.maleCount,
+        collectorId: currentUser.data.id, collectorName: currentUser.data.name
+      });
+    }
+
+    // ==================== ADMIN DASHBOARD ====================
+    function renderAdminDashboard() {
+      let totalDars = 0, totalExtra = 0, totalPerunnal = 0;
+      appData.houses.forEach(h => {
+        totalDars += h.monthlyPaid; totalPerunnal += h.perunnalPaid;
+        if (h.quota > 0 && h.monthlyPaid > h.quota) totalExtra += (h.monthlyPaid - h.quota);
+        else if (h.quota === 0 && h.monthlyPaid > 0) totalExtra += h.monthlyPaid;
+      });
+      const totalSpecial = appData.transactions.filter(t => t.houseCode === 'SPL').reduce((s, t) => s + t.amount, 0);
+      const grandIncome = totalDars + totalPerunnal + totalSpecial;
+
+      let totalExpenses = 0, totalMahallu = 0;
+      appData.ledgerEntries.forEach(e => {
+        if (e.category === 'EXPENSE') totalExpenses += e.amount;
+        if (e.category === 'MAHALLU') totalMahallu += e.amount;
+      });
+      const netBalance = grandIncome - (totalExpenses + totalMahallu);
+      let colHold = 0;
+      appData.collectors.forEach(c => {
+        const cashCol = appData.transactions.filter(t => t.collectorId === c.id && t.payMode === 'Cash').reduce((s, t) => s + t.amount, 0);
+        colHold += Math.max(0, cashCol - c.settledCash);
+      });
+
+      document.getElementById('admGrandIncome').innerText = '₹' + grandIncome;
+      document.getElementById('admSubDars').innerText = '₹' + totalDars;
+      document.getElementById('admSubPerunnal').innerText = '₹' + (totalPerunnal + totalSpecial);
+      document.getElementById('admGrandOutflow').innerText = '₹' + (totalExpenses + totalMahallu);
+      document.getElementById('admSubExp').innerText = '₹' + totalExpenses;
+      document.getElementById('admSubMahallu').innerText = '₹' + totalMahallu;
+      document.getElementById('admNetBalance').innerText = '₹' + netBalance;
+      document.getElementById('admCollectorsHold').innerText = '₹' + colHold;
+
+      renderAdminMemberTable();
+      renderWardAndAnnualSummary(totalDars, totalExtra, totalPerunnal, totalSpecial, grandIncome, totalExpenses, totalMahallu, netBalance, colHold);
+      renderAdminTransactions();
+      renderAdminCollectors();
+      renderAdminLedger();
+      renderAdminRegistrations();
+
+      const s = appData.settings;
+      document.getElementById('setHeroTitle').value = s.heroTitle || '';
+      document.getElementById('setHeroSubtitle').value = s.heroSubtitle || '';
+      document.getElementById('setHeroImageBase64').value = s.heroImage || '';
+      if (s.heroImage && (s.heroImage.startsWith('http') || s.heroImage.startsWith('data:image'))) {
+        document.getElementById('heroPreviewImg').src = s.heroImage; document.getElementById('heroPreviewImg').classList.remove('hidden');
+      } else {
+        document.getElementById('heroPreviewImg').classList.add('hidden');
+      }
+      document.getElementById('setBreakingActive').checked = s.breakingNewsActive === 'true';
+      document.getElementById('setBreakingText').value = s.breakingNewsText || '';
+      document.getElementById('setTokenActive').checked = s.tokenActive === 'true';
+      document.getElementById('setTokenRequirePaid').checked = s.tokenRequirePaid === 'true';
+      document.getElementById('setTokenTitle').value = s.tokenTitle || '';
+      document.getElementById('setTokenBgBase64').value = s.tokenBgImage || '';
+      try {
+        const tc = JSON.parse(s.tokenConfig || '{}');
+        if (tc.codeY) document.getElementById('tokCodeY').value = tc.codeY;
+        if (tc.nameY) document.getElementById('tokNameY').value = tc.nameY;
+        if (tc.metaY) document.getElementById('tokMetaY').value = tc.metaY;
+        if (tc.color) document.getElementById('tokColor').value = tc.color;
+        if (tc.fontSize) document.getElementById('tokFontSize').value = tc.fontSize;
+        document.getElementById('setTokenShowMembers').checked = (tc.showMembers === true);
+      } catch(e) {}
+      updateTokenDesignerPreview();
+
+      document.getElementById('setRegActive').checked = s.regActive === 'true';
+      document.getElementById('setRegTitle').value = s.regTitle || '';
+      document.getElementById('setRegDesc').value = s.regDesc || '';
+      document.getElementById('setRegFields').value = s.regFields || '';
+      document.getElementById('setYearlyQuota').value = s.yearlyQuota || 2500;
+      document.getElementById('setPerunnalRate').value = s.perunnalRate || 500;
+      document.getElementById('setWhatsappTemplate').value = s.whatsappTemplate || '';
+      document.getElementById('setReminderTemplate').value = s.reminderTemplate || '';
+    }
+
+    function renderAdminMemberTable() {
+      const ward = document.getElementById('admWardFilter').value;
+      const status = document.getElementById('admStatusFilter').value;
+      const q = document.getElementById('admMemberSearch').value.trim().toLowerCase();
+
+      let filtered = appData.houses.filter(h => ward === 'ALL' || h.ward === ward);
+      if (q) filtered = filtered.filter(h => h.code.toLowerCase().includes(q) || h.name.toLowerCase().includes(q));
+      if (status === 'PENDING') filtered = filtered.filter(h => h.quota > 0 && h.monthlyPaid < h.quota);
+      if (status === 'UNPAID') filtered = filtered.filter(h => h.monthlyPaid === 0 && h.perunnalPaid === 0);
+      if (status === 'COMPLETED') filtered = filtered.filter(h => h.quota > 0 && h.monthlyPaid >= h.quota);
+      if (status === 'EXTRA') filtered = filtered.filter(h => (h.quota > 0 && h.monthlyPaid > h.quota) || (h.quota === 0 && h.monthlyPaid > 0));
+
+      let sumQuota = 0, sumPaid = 0, sumExtra = 0, sumDue = 0, sumPerunnal = 0;
+
+      document.getElementById('admMemberTableBody').innerHTML = filtered.map((h, idx) => {
+        const extra = h.quota > 0 && h.monthlyPaid > h.quota ? (h.monthlyPaid - h.quota) : (h.quota === 0 ? h.monthlyPaid : 0);
+        const due = h.quota > 0 ? Math.max(0, h.quota - h.monthlyPaid) : 0;
+        sumQuota += h.quota; sumPaid += h.monthlyPaid; sumExtra += extra; sumDue += due; sumPerunnal += h.perunnalPaid;
+
+        return `
+          <tr class="border-b hover:bg-slate-50">
+            <td class="p-2 border text-center">${idx + 1}</td>
+            <td class="p-2 border font-bold text-emerald-800">${h.code}</td>
+            <td class="p-2 border font-bold text-slate-800">${h.name}</td>
+            <td class="p-2 border text-right">₹${h.quota}</td>
+            <td class="p-2 border text-right font-bold text-emerald-700">₹${h.monthlyPaid}</td>
+            <td class="p-2 border text-right font-bold text-blue-600">${extra > 0 ? '+₹' + extra : '₹0'}</td>
+            <td class="p-2 border text-right font-bold text-rose-600">₹${due}</td>
+            <td class="p-2 border text-right">₹${h.perunnalPaid}</td>
+            <td class="p-2 border text-center no-print whitespace-nowrap">
+              <button onclick='openTokenModalForHouse(${JSON.stringify(h)})' class="bg-amber-100 text-amber-900 px-2 py-1 rounded font-bold mr-1">🎫</button>
+              <button onclick="openEditHouseModal('${h.code}')" class="bg-blue-100 text-blue-800 px-2 py-1 rounded font-bold mr-1">✏️</button>
+              <button onclick="confirmDeleteHouse('${h.code}', '${h.name}')" class="bg-rose-100 text-rose-700 px-2 py-1 rounded font-bold">🗑️</button>
+            </td>
+          </tr>`;
+      }).join('');
+
+      document.getElementById('admMemberTableFoot').innerHTML = `
+        <tr>
+          <td colspan="3" class="p-2 border text-right">ആകെ തുക (${filtered.length} അംഗങ്ങൾ):</td>
+          <td class="p-2 border text-right">₹${sumQuota}</td>
+          <td class="p-2 border text-right">₹${sumPaid}</td>
+          <td class="p-2 border text-right text-blue-700">+₹${sumExtra}</td>
+          <td class="p-2 border text-right text-rose-700">₹${sumDue}</td>
+          <td class="p-2 border text-right">₹${sumPerunnal}</td>
+          <td class="p-2 border no-print"></td>
+        </tr>`;
+    }
+
+    function savePortalDesignSettings() {
+      const btn = document.getElementById('savePortalBtn');
+      btn.disabled = true; btn.innerText = 'Google Drive-ലേക്ക് സേവ് ചെയ്യുന്നു...';
+      const tokenCfg = JSON.stringify({
+        codeY: document.getElementById('tokCodeY').value, nameY: document.getElementById('tokNameY').value,
+        metaY: document.getElementById('tokMetaY').value, color: document.getElementById('tokColor').value,
+        fontSize: document.getElementById('tokFontSize').value,
+        showMembers: document.getElementById('setTokenShowMembers').checked
+      });
+      google.script.run.withSuccessHandler(() => {
+        btn.disabled = false; btn.innerText = '✅ ഹോം ഡിസൈൻ, ന്യൂസ്, ടോക്കൺ & രജിസ്ട്രേഷൻ സേവ് ചെയ്യുക';
+        alert('ചിത്രങ്ങൾ Google Drive-ലും വിവരങ്ങൾ Sheet-ലും വിജയകരമായി സേവ് ചെയ്തു!'); refreshSessionData();
+      }).updateAdminSettings({
+        adminPinVerify: sessionPin,
+        heroTitle: document.getElementById('setHeroTitle').value, heroSubtitle: document.getElementById('setHeroSubtitle').value,
+        heroImage: document.getElementById('setHeroImageBase64').value,
+        breakingNewsActive: document.getElementById('setBreakingActive').checked ? 'true' : 'false',
+        breakingNewsText: document.getElementById('setBreakingText').value,
+        tokenActive: document.getElementById('setTokenActive').checked ? 'true' : 'false',
+        tokenRequirePaid: document.getElementById('setTokenRequirePaid').checked ? 'true' : 'false',
+        tokenTitle: document.getElementById('setTokenTitle').value, tokenBgImage: document.getElementById('setTokenBgBase64').value,
+        tokenConfig: tokenCfg, regActive: document.getElementById('setRegActive').checked ? 'true' : 'false',
+        regTitle: document.getElementById('setRegTitle').value, regDesc: document.getElementById('setRegDesc').value,
+        regFields: document.getElementById('setRegFields').value
+      });
+    }
+
+    function printMemberReport() {
+      const ward = document.getElementById('admWardFilter').value;
+      const statusText = document.getElementById('admStatusFilter').selectedOptions[0].text;
+      const wardLabel = ward === 'ALL' ? 'എല്ലാ വാർഡുകളും' : (WARD_NAMES[ward] || ward);
+      printCurrentReport(`${wardLabel} - ${statusText}`);
+    }
+
+    function printMasterCombinedReport() {
+      const sectionIds = ['admSectionSummary', 'admSectionCollectors', 'admSectionLedger', 'admSectionManage'];
+      const prevStates = sectionIds.map(id => document.getElementById(id).classList.contains('hidden'));
+      sectionIds.forEach(id => document.getElementById(id).classList.remove('hidden'));
+      document.getElementById('printReportSubtitle').innerText =
+        'സമ്പൂർണ്ണ വാർഷിക / പ്രോഗ്രാം റിപ്പോർട്ട് (' + (appData.settings.academicYear || '2026-27') + ')';
+      setTimeout(() => {
+        window.print();
+        sectionIds.forEach((id, i) => {
+          if (prevStates[i]) document.getElementById(id).classList.add('hidden');
+        });
+      }, 300);
+    }
+
+    function renderAdminTransactions() {
+      const q = (document.getElementById('txSearchInput').value || '').trim().toLowerCase();
+      let list = appData.transactions;
+      if (q) list = list.filter(t => t.receiptNo.toLowerCase().includes(q) || t.houseCode.toLowerCase().includes(q) || t.houseName.toLowerCase().includes(q));
+
+      document.getElementById('admTxTableBody').innerHTML = list.map(t => `
+        <tr class="border-b hover:bg-slate-50">
+          <td class="p-2 border font-bold">${t.receiptNo}</td>
+          <td class="p-2 border">${t.date}</td>
+          <td class="p-2 border">${t.houseCode} - ${t.houseName}</td>
+          <td class="p-2 border">${t.type} <span class="text-[10px] bg-slate-100 px-1 rounded">${t.payMode}</span><div class="text-[10px] text-slate-500">${t.detail}</div></td>
+          <td class="p-2 border text-right font-bold text-emerald-700">₹${t.amount}</td>
+          <td class="p-2 border">${t.collectorName}</td>
+          <td class="p-2 border text-center no-print whitespace-nowrap">
+            <button onclick='reprintReceipt(${JSON.stringify(t)})' class="bg-blue-100 text-blue-800 px-2 py-1 rounded font-bold mr-1">🧾</button>
+            <button onclick="cancelReceipt('${t.receiptNo}', ${t.amount})" class="bg-rose-100 text-rose-700 px-2 py-1 rounded font-bold">റദ്ദാക്കുക</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function reprintReceipt(t) {
+      const h = appData.houses.find(x => x.code === t.houseCode) || { quota: 0, monthlyPaid: t.amount, perunnalPaid: t.amount, maleCount: 1, phone: '' };
+      lastReceipt = {
+        receiptNo: t.receiptNo, date: t.date, houseCode: t.houseCode, houseName: t.houseName,
+        ward: t.ward, phone: h.phone, type: t.type, detail: t.detail, amount: t.amount, payMode: t.payMode,
+        totalPaid: t.type.includes('ദർസ്') ? h.monthlyPaid : (t.type.includes('പെരുന്നാൾ') ? h.perunnalPaid : t.amount),
+        quota: h.quota, maleCount: h.maleCount, collectorName: t.collectorName
+      };
+      showReceiptModal(lastReceipt);
+    }
+
+    function cancelReceipt(receiptNo, amt) {
+      if (!confirm(`റെസീപ്റ്റ് ${receiptNo} (₹${amt}) റദ്ദാക്കണമോ?`)) return;
+      google.script.run.withSuccessHandler(() => { alert('റെസീപ്റ്റ് റദ്ദാക്കി.'); refreshSessionData(); }).adminDeleteTransaction(receiptNo, sessionPin);
+    }
+
+    function renderAdminRegistrations() {
+      const tbody = document.getElementById('admRegTableBody');
+      if (!appData.registrations || appData.registrations.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">രജിസ്ട്രേഷനുകൾ ഒന്നും വന്നിട്ടില്ല.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = appData.registrations.map(r => {
+        let details = '';
+        try { details = Object.entries(JSON.parse(r.fieldsJson)).map(([k, v]) => `<strong>${k}:</strong> ${v}`).join(' | '); } catch(e) { details = r.fieldsJson; }
+        return `<tr class="border-b"><td class="p-2 border font-bold">${r.regId}</td><td class="p-2 border">${r.date}</td><td class="p-2 border">${r.eventTitle}</td><td class="p-2 border">${details}</td></tr>`;
+      }).join('');
+    }
+
+    function renderWardAndAnnualSummary(totalDars, totalExtra, totalPerunnal, totalSpecial, grandIncome, totalExpenses, totalMahallu, netBalance, colHold) {
+      const wards = ['MPT', 'TDL', 'KP1', 'KP2', 'NKN', 'MKD', 'PKM', 'ALL'];
+      let wRows = '', sumH = 0, sumPM = 0, sumT = 0, sumD = 0, sumE = 0, sumP = 0, sumDue = 0;
+
+      wards.forEach(w => {
+        const wh = appData.houses.filter(h => h.ward === w);
+        const pm = wh.filter(h => h.monthlyPaid > 0 || h.perunnalPaid > 0).length;
+        const tgt = wh.reduce((s, h) => s + h.quota, 0);
+        const dc = wh.reduce((s, h) => s + h.monthlyPaid, 0);
+        const ex = wh.reduce((s, h) => s + (h.quota > 0 && h.monthlyPaid > h.quota ? h.monthlyPaid - h.quota : (h.quota === 0 ? h.monthlyPaid : 0)), 0);
+        const pc = wh.reduce((s, h) => s + h.perunnalPaid, 0);
+        const du = wh.reduce((s, h) => s + (h.quota > 0 && h.monthlyPaid < h.quota ? h.quota - h.monthlyPaid : 0), 0);
+        sumH += wh.length; sumPM += pm; sumT += tgt; sumD += dc; sumE += ex; sumP += pc; sumDue += du;
+        wRows += `<tr class="border-b"><td class="p-2 border font-bold">${WARD_NAMES[w] || w}</td><td class="p-2 border text-center">${wh.length} (${pm})</td><td class="p-2 border text-right">₹${tgt}</td><td class="p-2 border text-right font-bold text-emerald-700">₹${dc}</td><td class="p-2 border text-right text-blue-600">+₹${ex}</td><td class="p-2 border text-right text-amber-700">₹${pc}</td><td class="p-2 border text-right font-bold text-rose-600">₹${du}</td></tr>`;
+      });
+
+      document.getElementById('wardSummaryTableBody').innerHTML = wRows;
+      document.getElementById('wardSummaryTableFoot').innerHTML = `<tr><td class="p-2 border">ആകെ തുക</td><td class="p-2 border text-center">${sumH} (${sumPM})</td><td class="p-2 border text-right">₹${sumT}</td><td class="p-2 border text-right">₹${sumD}</td><td class="p-2 border text-right">+₹${sumE}</td><td class="p-2 border text-right">₹${sumP}</td><td class="p-2 border text-right">₹${sumDue}</td></tr>`;
+
+      const gpayTotal = appData.transactions.filter(t => t.payMode !== 'Cash').reduce((s, t) => s + t.amount, 0);
+      document.getElementById('annualStatementBody').innerHTML = `
+        <tr class="border-b"><td class="p-2 border">1. ദർസ് വാർഷിക സംഭാവന (അധിക സംഭാവന +₹${totalExtra} ഉൾപ്പെടെ)</td><td class="p-2 border text-right font-bold text-emerald-700">₹${totalDars}</td></tr>
+        <tr class="border-b"><td class="p-2 border">2. പെരുന്നാൾ സംഭാവന</td><td class="p-2 border text-right font-bold text-amber-700">₹${totalPerunnal}</td></tr>
+        <tr class="border-b"><td class="p-2 border">3. സ്പെഷ്യൽ സംഭാവന / നേർച്ച / അതിഥികൾ</td><td class="p-2 border text-right font-bold text-purple-700">₹${totalSpecial}</td></tr>
+        <tr class="border-b bg-emerald-50"><td class="p-2 border font-bold">ആകെ വരവ് (Cash + GPay ₹${gpayTotal})</td><td class="p-2 border text-right font-bold text-emerald-900">₹${grandIncome}</td></tr>
+        <tr class="border-b"><td class="p-2 border">4. പള്ളിദർസ് ചെലവുകൾ</td><td class="p-2 border text-right font-bold text-rose-600">- ₹${totalExpenses}</td></tr>
+        <tr class="border-b"><td class="p-2 border">5. മഹല്ല് സെക്രട്ടറിയെ ഏൽപ്പിച്ചത്</td><td class="p-2 border text-right font-bold text-purple-700">- ₹${totalMahallu}</td></tr>
+        <tr class="bg-emerald-100"><td class="p-2 border font-bold">കമ്മിറ്റിയിൽ നേരിട്ടുള്ള നീക്കിയിരിപ്പ്</td><td class="p-2 border text-right font-bold text-emerald-950">₹${netBalance - colHold}</td></tr>`;
+    }
+
+    function renderAdminCollectors() {
+      document.getElementById('admCollectorsList').innerHTML = appData.collectors.map(c => {
+        const cashCol = appData.transactions.filter(t => t.collectorId === c.id && t.payMode === 'Cash').reduce((s, t) => s + t.amount, 0);
+        const upiCol = appData.transactions.filter(t => t.collectorId === c.id && t.payMode !== 'Cash').reduce((s, t) => s + t.amount, 0);
+        const handCash = Math.max(0, cashCol - c.settledCash);
+        return `
+          <div class="p-3.5 rounded-xl border bg-slate-50 flex justify-between items-center">
+            <div>
+              <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">${c.ward}</span>
+              <span class="font-bold text-sm ml-1">${c.name}</span> <span class="text-xs text-slate-400">(PIN: ${c.pin})</span>
+              <div class="text-xs text-slate-600 mt-1">Cash: ₹${cashCol} | GPay: ₹${upiCol} | ഏൽപ്പിച്ചത്: ₹${c.settledCash} | ബാക്കി Cash: <strong class="text-rose-600">₹${handCash}</strong></div>
+            </div>
+            <div class="flex gap-2 no-print">
+              <button onclick="editCollectorPin('${c.id}', '${c.name}', '${c.pin}')" class="bg-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-bold">🔑 PIN</button>
+              ${handCash > 0 ? `<button onclick="settleCash('${c.id}', ${handCash})" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">കൈപ്പറ്റുക</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderAdminLedger() {
+      document.getElementById('ledgerTableBody').innerHTML = appData.ledgerEntries.map(e => `
+        <tr class="border-b"><td class="p-2 border font-bold">${e.voucherNo}</td><td class="p-2 border">${e.date}</td>
+        <td class="p-2 border">${e.category === 'EXPENSE' ? 'ദർസ് ചെലവ്' : 'മഹല്ല് സെക്രട്ടറി'}</td><td class="p-2 border">${e.title}</td><td class="p-2 border text-right font-bold">₹${e.amount}</td></tr>`).join('');
+    }
+
+    function switchAdminTab(tab) {
+      ['Manage', 'Portal', 'Bulktoken', 'Summary', 'Transactions', 'Registrations', 'Collectors', 'Ledger', 'Settings'].forEach(t => {
+        document.getElementById('admSection' + t).classList.add('hidden');
+        document.getElementById('admTab' + t).className = 'px-3 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border whitespace-nowrap';
+      });
+      const cap = tab.charAt(0).toUpperCase() + tab.slice(1);
+      document.getElementById('admSection' + cap).classList.remove('hidden');
+      document.getElementById('admTab' + cap).className = 'px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 text-white whitespace-nowrap';
+      if (tab === 'bulktoken') renderA3BulkTokens();
+    }
+
+    function triggerNewYearRollover() {
+      const nextYr = prompt('പുതിയ സാമ്പത്തിക വർഷത്തിന്റെ പേര് നൽകുക (ഉദാ: 2027 - 2028):', '2027 - 2028');
+      if (!nextYr) return;
+      if (!confirm(`⚠️ മുന്നറിയിപ്പ്: നിലവിലുള്ള എല്ലാ കണക്കുകളും Archive ചെയ്ത ശേഷം പുതിയ വർഷത്തേക്ക് (${nextYr}) ബാലൻസ് ₹0 ആയി പുനരാരംഭിക്കണോ?`)) return;
+      google.script.run.withSuccessHandler(res => {
+        if (res.success) { alert('പുതിയ സാമ്പത്തിക വർഷം വിജയകരമായി ആരംഭിച്ചു!'); refreshSessionData(); }
+      }).startNewAcademicYear(nextYr, sessionPin);
+    }
+
+    function exportMembersCSV() {
+      let csv = '\uFEFFHouse Code,Ward,Name,Yearly Quota,Total Paid,Extra Donation,Balance Due,Male Count,Perunnal Paid\n';
+      appData.houses.forEach(h => {
+        const extra = h.quota > 0 && h.monthlyPaid > h.quota ? (h.monthlyPaid - h.quota) : (h.quota === 0 ? h.monthlyPaid : 0);
+        const due = h.quota > 0 ? Math.max(0, h.quota - h.monthlyPaid) : 0;
+        csv += `"${h.code}","${h.ward}","${h.name}",${h.quota},${h.monthlyPaid},${extra},${due},${h.maleCount},${h.perunnalPaid}\n`;
+      });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      link.download = 'Dars_Committee_Members_Report.csv'; link.click();
+    }
+
+    function openAddHouseModal(role) {
+      const wardSel = document.getElementById('newHouseWard');
+      document.getElementById('newHouseCode').value = ''; document.getElementById('newHouseName').value = ''; document.getElementById('newHousePhone').value = '';
+      if (role === 'collector') {
+        wardSel.value = currentUser.data.ward; wardSel.disabled = true;
+        document.getElementById('newHouseQuotaWrap').classList.add('hidden');
+      } else {
+        wardSel.disabled = false; document.getElementById('newHouseQuotaWrap').classList.remove('hidden');
+        document.getElementById('newHouseQuota').value = appData.settings.yearlyQuota || 2500;
+      }
+      document.getElementById('addHouseModal').classList.remove('hidden');
+    }
+
+    function submitNewHouse() {
+      const code = document.getElementById('newHouseCode').value.trim().toUpperCase();
+      const name = document.getElementById('newHouseName').value.trim();
+      if (!code || !name) { alert('കോഡും പേരും നിർബന്ധമാണ്!'); return; }
+      google.script.run.withSuccessHandler(res => {
+        if (!res.success) { alert(res.message); return; }
+        closeModal('addHouseModal'); alert('പുതിയ വീട് ചേർത്തു!'); refreshSessionData();
+      }).addNewHouse({
+        role: currentUser.role, ward: document.getElementById('newHouseWard').value, code: code, name: name,
+        phone: document.getElementById('newHousePhone').value.trim(), quota: document.getElementById('newHouseQuota').value,
+        addedBy: currentUser.role === 'admin' ? 'Office' : currentUser.data.name
+      });
+    }
+
+    function openEditHouseModal(code) {
+      const h = appData.houses.find(x => x.code === code);
+      if (!h) return;
+      editingHouseCode = h.code;
+      document.getElementById('editHouseCodeDisplay').innerText = h.code;
+      document.getElementById('editHouseWard').value = h.ward;
+      document.getElementById('editHouseName').value = h.name;
+      document.getElementById('editHouseQuota').value = h.quota;
+      document.getElementById('editHouseMales').value = h.maleCount;
+      document.getElementById('editHousePhone').value = h.phone || '';
+      document.getElementById('editHouseModal').classList.remove('hidden');
+    }
+
+    function submitEditHouse() {
+      google.script.run.withSuccessHandler(res => {
+        if (!res.success) { alert(res.message); return; }
+        closeModal('editHouseModal'); alert('അപ്ഡേറ്റ് ചെയ്തു!'); refreshSessionData();
+      }).adminUpdateHouse({
+        adminPin: sessionPin, code: editingHouseCode, ward: document.getElementById('editHouseWard').value,
+        name: document.getElementById('editHouseName').value.trim(), quota: document.getElementById('editHouseQuota').value,
+        maleCount: document.getElementById('editHouseMales').value, phone: document.getElementById('editHousePhone').value.trim()
+      });
+    }
+
+    function confirmDeleteHouse(code, name) {
+      if (!confirm(`"${code} - ${name}" ഡിലീറ്റ് ചെയ്യണമോ?`)) return;
+      google.script.run.withSuccessHandler(() => { alert('ഡിലീറ്റ് ചെയ്തു.'); refreshSessionData(); }).adminDeleteHouse(code, sessionPin);
+    }
+
+    function editCollectorPin(id, oldName, oldPin) {
+      const name = prompt('പേര്:', oldName); if (!name) return;
+      const pin = prompt('പുതിയ PIN:', oldPin); if (!pin) return;
+      google.script.run.withSuccessHandler(() => { alert('അപ്ഡേറ്റ് ചെയ്തു!'); refreshSessionData(); }).updateCollectorInfo(id, name, pin, sessionPin);
+    }
+
+    function settleCash(colId, maxAmt) {
+      const amt = prompt(`കൈപ്പറ്റുന്ന തുക (പരമാവധി ₹${maxAmt}):`, maxAmt);
+      if (!amt || Number(amt) <= 0) return;
+      google.script.run.withSuccessHandler(() => { alert('രേഖപ്പെടുത്തി!'); refreshSessionData(); }).settleCollectorCash(colId, Number(amt), sessionPin);
+    }
+
+    function submitLedgerEntry() {
+      const title = document.getElementById('ledTitle').value.trim();
+      const amount = Number(document.getElementById('ledAmount').value);
+      if (!title || !amount) return;
+      google.script.run.withSuccessHandler(() => {
+        document.getElementById('ledTitle').value = ''; document.getElementById('ledAmount').value = '';
+        alert('രേഖപ്പെടുത്തി!'); refreshSessionData();
+      }).addLedgerEntry({ adminPin: sessionPin, category: document.getElementById('ledCategory').value, date: document.getElementById('ledDate').value, title: title, amount: amount });
+    }
+
+    function saveGeneralSettings() {
+      const newPin = document.getElementById('setNewAdminPin').value.trim();
+      google.script.run.withSuccessHandler(() => {
+        if (newPin) sessionPin = newPin;
+        document.getElementById('setNewAdminPin').value = '';
+        alert('സെറ്റിംഗ്സ് സേവ് ചെയ്തു!'); refreshSessionData();
+      }).updateAdminSettings({
+        adminPinVerify: sessionPin, adminPin: newPin,
+        yearlyQuota: document.getElementById('setYearlyQuota').value,
+        perunnalRate: document.getElementById('setPerunnalRate').value,
+        whatsappTemplate: document.getElementById('setWhatsappTemplate').value,
+        reminderTemplate: document.getElementById('setReminderTemplate').value,
+        updateAllQuotas: document.getElementById('setUpdateAllQuotas').checked
+      });
+    }
+
+    function getStatusSummaryLine(rec) {
+      const target = rec.type.includes('ദർസ്') ? rec.quota : (rec.type.includes('പെരുന്നാൾ') ? (rec.maleCount * (Number(appData.settings.perunnalRate) || 500)) : 0);
+      if (target === 0) return rec.houseCode === 'SPL' ? 'സ്പെഷ്യൽ സംഭാവന' : 'അനുഭാവി സംഭാവന';
+      const diff = target - rec.totalPaid;
+      if (diff === 0) return '✅ വാർഷിക വിഹിതം പൂർത്തിയായി';
+      if (diff < 0) return `🌟 വിഹിതം പൂർത്തിയായി + അധിക സംഭാവന: ₹${Math.abs(diff)}`;
+      return `ഇനി ബാക്കി: ₹${diff}`;
+    }
+
+    function showReceiptModal(rec) {
+      document.getElementById('recNo').innerText = rec.receiptNo; document.getElementById('recDate').innerText = rec.date;
+      document.getElementById('recCode').innerText = rec.houseCode; document.getElementById('recName').innerText = rec.houseName;
+      document.getElementById('recType').innerText = rec.type;
+      document.getElementById('recPayMode').innerText = rec.payMode || 'Cash';
+      document.getElementById('recAmount').innerText = '₹' + rec.amount; document.getElementById('recTotalPaid').innerText = '₹' + rec.totalPaid;
+      document.getElementById('recCollector').innerText = rec.collectorName;
+      document.getElementById('recBalanceText').innerText = getStatusSummaryLine(rec);
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+
+    function shareOnWhatsApp() {
+      if (!lastReceipt) return;
+      const statusLine = getStatusSummaryLine(lastReceipt);
+      let msg = (appData.settings.whatsappTemplate || '')
+        .replace(/{name}/g, lastReceipt.houseName).replace(/{code}/g, lastReceipt.houseCode)
+        .replace(/{type}/g, lastReceipt.type).replace(/{amount}/g, lastReceipt.amount)
+        .replace(/{payMode}/g, lastReceipt.payMode || 'Cash')
+        .replace(/{totalPaid}/g, lastReceipt.totalPaid).replace(/{statusLine}/g, statusLine)
+        .replace(/{receiptNo}/g, lastReceipt.receiptNo);
+      let phone = (lastReceipt.phone || '').replace(/\D/g, '');
+      if (phone.length === 10) phone = '91' + phone;
+      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function downloadReceiptImage() {
+      html2canvas(document.getElementById('receiptCard'), { scale: 2 }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `${lastReceipt.receiptNo}_${lastReceipt.houseCode}.png`;
+        link.href = canvas.toDataURL(); link.click();
+      });
+    }
+
+    function printCurrentReport(subtitle) {
+      document.getElementById('printReportSubtitle').innerText = subtitle + ' (' + (appData.settings.academicYear || '2026-27') + ')';
+      window.print();
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // ==================== QR CODE, OFFICIAL/E-COPY STAMP & SCANNER ====================
+    let html5QrScanner = null;
+
+    function renderTokenOnCanvas(canvasId, houseObj, bgSrc, cfgStr, titleText) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      let cfg = { codeX: 50, codeY: 42, nameX: 50, nameY: 56, metaX: 50, metaY: 70, color: '#064e3b', fontSize: 28, showMembers: false };
+      try { if (cfgStr) cfg = Object.assign(cfg, JSON.parse(cfgStr)); } catch(e) {}
+
+      const isOfficial = (currentUser !== null);
+
+      const drawDetails = () => {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = cfg.color || '#064e3b';
+
+        ctx.font = `bold ${Number(cfg.fontSize) + 4}px "Anek Malayalam", sans-serif`;
+        ctx.fillText(houseObj.code, canvas.width * 0.45, canvas.height * (cfg.codeY / 100));
+
+        ctx.font = `bold ${cfg.fontSize}px "Anek Malayalam", sans-serif`;
+        ctx.fillText(houseObj.name, canvas.width * 0.45, canvas.height * (cfg.nameY / 100));
+
+        ctx.font = `600 ${Math.max(16, Number(cfg.fontSize) - 8)}px "Anek Malayalam", sans-serif`;
+        const showMem = (cfg.showMembers === true);
+        const wardText = WARD_NAMES[houseObj.ward] || houseObj.ward;
+        ctx.fillText(showMem ? `${wardText} • അംഗങ്ങൾ: ${houseObj.maleCount || 1}` : wardText, canvas.width * 0.45, canvas.height * (cfg.metaY / 100));
+
+        ctx.save();
+        ctx.fillStyle = isOfficial ? '#065f46' : '#b45309';
+        ctx.fillRect(canvas.width - 175, 16, 158, 28);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px "Anek Malayalam", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(isOfficial ? '✔ OFFICIAL ISSUED' : 'DIGITAL E-COPY', canvas.width - 96, 35);
+        ctx.restore();
+
+        const qrValue = `${houseObj.code}-2026`;
+        const tempDiv = document.createElement('div');
+        new QRCode(tempDiv, { text: qrValue, width: 92, height: 92, correctLevel: QRCode.CorrectLevel.M });
+        setTimeout(() => {
+          const qrCanvas = tempDiv.querySelector('canvas');
+          if (qrCanvas) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(canvas.width - 114, canvas.height - 114, 100, 100);
+            ctx.drawImage(qrCanvas, canvas.width - 110, canvas.height - 110, 92, 92);
+          }
+        }, 80);
+      };
+
+      if (bgSrc && (bgSrc.startsWith('http') || bgSrc.startsWith('data:image'))) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          drawDetails();
+        };
+        img.src = bgSrc;
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, '#ecfdf5'); grad.addColorStop(1, '#fef3c7');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#047857'; ctx.lineWidth = 10;
+        ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#065f46';
+        ctx.font = 'bold 20px "Anek Malayalam", sans-serif';
+        ctx.fillText('ഉഗ്രപുരം മഞ്ഞപ്പറ്റ ജുമാ മസ്‌ജിദ്', canvas.width / 2 - 40, 55);
+        ctx.fillStyle = '#b45309';
+        ctx.font = 'bold 18px "Anek Malayalam", sans-serif';
+        ctx.fillText(titleText || 'ബദർ ആണ്ട് നേർച്ച - ഫുഡ് ടോക്കൺ', canvas.width / 2 - 40, 85);
+        drawDetails();
+      }
+    }
+
+    function openQRScannerModal() {
+      document.getElementById('scanResultBox').classList.add('hidden');
+      document.getElementById('manualScanInput').value = '';
+      document.getElementById('qrScannerModal').classList.remove('hidden');
+
+      if (!html5QrScanner) {
+        html5QrScanner = new Html5Qrcode('qrReader');
+      }
+      html5QrScanner.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 200, height: 200 } },
+        (decodedText) => {
+          html5QrScanner.pause();
+          verifyScannedToken(decodedText);
+        },
+        () => {}
+      ).catch(() => {
+        document.getElementById('qrReader').innerHTML = '<div class="text-white text-xs p-6 text-center">ക്യാമറ അനുമതി ലഭിച്ചില്ല. താഴെ വീട് നമ്പർ ടൈപ്പ് ചെയ്ത് പരിശോധിക്കാം.</div>';
+      });
+    }
+
+    function closeQRScannerModal() {
+      document.getElementById('qrScannerModal').classList.add('hidden');
+      if (html5QrScanner && html5QrScanner.isScanning) {
+        html5QrScanner.stop().catch(() => {});
+      }
+    }
+
+    function verifyScannedToken(rawCode) {
+      const code = String(rawCode || '').trim();
+      if (!code) return;
+      const box = document.getElementById('scanResultBox');
+      box.classList.remove('hidden');
+      box.className = 'p-3.5 rounded-xl border bg-slate-50 text-center text-xs';
+      box.innerHTML = 'പരിശോധിക്കുന്നു...';
+
+      google.script.run.withSuccessHandler(res => {
+        if (!res.found) {
+          box.className = 'p-3.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-800 text-center space-y-2';
+          box.innerHTML = `<div class="font-bold">❌ ${res.message}</div>
+            <button onclick="resumeScanner()" class="bg-slate-800 text-white px-4 py-1.5 rounded-lg text-xs font-bold">വീണ്ടും സ്കാൻ ചെയ്യുക</button>`;
+          return;
+        }
+
+        if (res.tokenStatus === 'CLAIMED') {
+          box.className = 'p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 text-center space-y-2';
+          box.innerHTML = `
+            <div class="text-base font-bold">⚠️ ഈ ടോക്കൺ നേരത്തെ ഉപയോഗിച്ചു!</div>
+            <div class="text-sm font-bold">${res.code} - ${res.name}</div>
+            <div class="text-xs text-rose-700">വാങ്ങിയ സമയം: ${res.tokenRedeemedAt}</div>
+            <button onclick="resumeScanner()" class="w-full bg-slate-800 text-white py-2 rounded-lg text-xs font-bold">അടുത്തത് സ്കാൻ ചെയ്യുക</button>`;
+        } else {
+          box.className = 'p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 text-center space-y-2';
+          box.innerHTML = `
+            <div class="text-base font-bold text-emerald-800">✅ സാധുതയുള്ള ടോക്കൺ</div>
+            <div class="text-base font-bold">${res.code} - ${res.name}</div>
+            <div class="text-xs text-slate-600">${WARD_NAMES[res.ward] || res.ward}</div>
+            <button onclick="confirmMarkClaimed('${res.code}')" class="w-full bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-bold shadow">✔ സാധനം നൽകിയതായി രേഖപ്പെടുത്തുക</button>
+            <button onclick="resumeScanner()" class="w-full bg-white border text-slate-700 py-1.5 rounded-lg text-xs font-bold">റദ്ദാക്കുക</button>`;
+        }
+      }).checkTokenForScan(code);
+    }
+
+    function confirmMarkClaimed(code) {
+      const volunteer = currentUser && currentUser.role === 'collector' ? currentUser.data.name : 'ഓഫീസ്';
+      google.script.run.withSuccessHandler(res => {
+        const box = document.getElementById('scanResultBox');
+        if (res.success) {
+          box.className = 'p-3.5 rounded-xl border border-emerald-500 bg-emerald-100 text-emerald-950 text-center space-y-2';
+          box.innerHTML = `<div class="text-base font-bold">✅ രേഖപ്പെടുത്തി! (${code})</div>
+            <div class="text-xs">${res.redeemedAt}</div>
+            <button onclick="resumeScanner()" class="w-full bg-slate-800 text-white py-2 rounded-lg text-xs font-bold">അടുത്തത് സ്കാൻ ചെയ്യുക</button>`;
+        } else {
+          alert('ഈ ടോക്കൺ നേരത്തെ ഉപയോഗിച്ചതാണ്!');
+          resumeScanner();
+        }
+      }).markTokenClaimed(code, volunteer);
+    }
+
+    function resumeScanner() {
+      document.getElementById('manualScanInput').value = '';
+      document.getElementById('scanResultBox').classList.add('hidden');
+      if (html5QrScanner) {
+        try { html5QrScanner.resume(); } catch(e) {}
+      }
+    }
+
+    function confirmResetAllTokens() {
+      if (!confirm('⚠️ അടുത്ത പരിപാടിക്കായി എല്ലാ അംഗങ്ങളുടെയും ടോക്കൺ സ്റ്റാറ്റസ് (CLAIMED) റീസെറ്റ് ചെയ്യണമോ?')) return;
+      google.script.run.withSuccessHandler(res => {
+        if (res.success) alert('എല്ലാ ടോക്കണുകളും വിജയകരമായി റീസെറ്റ് ചെയ്തു!');
+      }).resetAllTokens(sessionPin);
+    }
+
+
+    // ==================== BUILT-IN A3 BULK TOKEN PRINTER (LIVE FROM GOOGLE SHEET) ====================
+    function renderA3BulkTokens() {
+      const container = document.getElementById('a3BulkPreviewContainer');
+      if (!container) return;
+
+      const ward = document.getElementById('a3WardFilter').value;
+      const orientation = document.getElementById('a3Orientation').value;
+      const cols = Math.max(1, Number(document.getElementById('a3Cols').value) || 3);
+      const rows = Math.max(1, Number(document.getElementById('a3Rows').value) || 5);
+      const gapMm = Math.max(0, Number(document.getElementById('a3Gap').value) || 3);
+      const showCut = document.getElementById('a3CutLines').checked;
+      const includeQR = document.getElementById('a3IncludeQR').checked;
+      const paidOnly = document.getElementById('a3PaidOnly').checked;
+
+      let filtered = appData.houses.filter(h => {
+        if (ward === 'ALL') return true;
+        if (ward === 'ALL_SUP') return h.ward === 'ALL' || h.ward === 'SUP';
+        return h.ward === ward;
+      });
+      if (paidOnly) {
+        filtered = filtered.filter(h => (h.monthlyPaid > 0) || (h.perunnalPaid > 0));
+      }
+
+      const perPage = cols * rows;
+      const totalPages = Math.ceil(filtered.length / perPage) || 1;
+      document.getElementById('a3SummaryBadge').innerText =
+        `ഒരു A3 പേജിൽ ${perPage} ടോക്കണുകൾ • ആകെ ${filtered.length} അംഗങ്ങൾ (${totalPages} പേജ്)`;
+
+      const bgSrc = appData.settings.tokenBgImage || '';
+      const cfgStr = appData.settings.tokenConfig || '{}';
+      const titleText = appData.settings.tokenTitle || 'ബദർ ആണ്ട് നേർച്ച - ഫുഡ് ടോക്കൺ';
+      let cfg = { codeY: 42, nameY: 56, metaY: 70, color: '#064e3b', fontSize: 28, showMembers: false };
+      try { cfg = Object.assign(cfg, JSON.parse(cfgStr)); } catch(e) {}
+
+      const pageW = orientation === 'landscape' ? '420mm' : '297mm';
+      const pageH = orientation === 'landscape' ? '297mm' : '420mm';
+      document.getElementById('a3DynamicPageStyle').innerHTML = `
+        @media print {
+          @page { size: A3 ${orientation}; margin: 0mm; }
+          .a3-page { width: ${pageW} !important; height: ${pageH} !important; }
+        }
+      `;
+
+      const renderPagesWithBg = (bgImg) => {
+        container.innerHTML = '';
+        for (let p = 0; p < totalPages; p++) {
+          const pageDiv = document.createElement('div');
+          pageDiv.className = 'a3-page';
+          pageDiv.style.width = pageW;
+          pageDiv.style.height = pageH;
+          pageDiv.style.padding = '5mm';
+          pageDiv.style.gap = gapMm + 'mm';
+          pageDiv.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+          pageDiv.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+          const slice = filtered.slice(p * perPage, (p + 1) * perPage);
+          slice.forEach(h => {
+            const cell = document.createElement('div');
+            cell.className = 'a3-token-cell' + (showCut ? ' cut-border' : '');
+            const canvas = document.createElement('canvas');
+            canvas.width = 600;
+            canvas.height = 360;
+            const ctx = canvas.getContext('2d');
+
+            if (bgImg) {
+              ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+            } else {
+              const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+              grad.addColorStop(0, '#ecfdf5'); grad.addColorStop(1, '#fef3c7');
+              ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.strokeStyle = '#047857'; ctx.lineWidth = 10;
+              ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+              ctx.textAlign = 'center'; ctx.fillStyle = '#065f46';
+              ctx.font = 'bold 20px "Anek Malayalam", sans-serif';
+              ctx.fillText('ഉഗ്രപുരം മഞ്ഞപ്പറ്റ ജുമാ മസ്‌ജിദ്', canvas.width / 2 - (includeQR ? 40 : 0), 55);
+              ctx.fillStyle = '#b45309';
+              ctx.font = 'bold 18px "Anek Malayalam", sans-serif';
+              ctx.fillText(titleText, canvas.width / 2 - (includeQR ? 40 : 0), 85);
+            }
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = cfg.color || '#064e3b';
+            const textCenterX = includeQR ? canvas.width * 0.45 : canvas.width * 0.5;
+
+            ctx.font = `bold ${Number(cfg.fontSize) + 4}px "Anek Malayalam", sans-serif`;
+            ctx.fillText(h.code, textCenterX, canvas.height * (cfg.codeY / 100));
+
+            ctx.font = `bold ${cfg.fontSize}px "Anek Malayalam", sans-serif`;
+            ctx.fillText(h.name, textCenterX, canvas.height * (cfg.nameY / 100));
+
+            ctx.font = `600 ${Math.max(16, Number(cfg.fontSize) - 8)}px "Anek Malayalam", sans-serif`;
+            const wardText = WARD_NAMES[h.ward] || h.ward;
+            const metaText = cfg.showMembers ? `${wardText} • അംഗങ്ങൾ: ${h.maleCount || 1}` : wardText;
+            ctx.fillText(metaText, textCenterX, canvas.height * (cfg.metaY / 100));
+
+            if (includeQR) {
+              ctx.fillStyle = '#065f46';
+              ctx.fillRect(canvas.width - 175, 16, 158, 28);
+              ctx.fillStyle = '#ffffff';
+              ctx.font = 'bold 12px "Anek Malayalam", sans-serif';
+              ctx.fillText('✔ OFFICIAL ISSUED', canvas.width - 96, 35);
+
+              const tempDiv = document.createElement('div');
+              new QRCode(tempDiv, { text: `${h.code}-2026`, width: 92, height: 92, correctLevel: QRCode.CorrectLevel.M });
+              setTimeout(() => {
+                const qrCanvas = tempDiv.querySelector('canvas');
+                if (qrCanvas) {
+                  ctx.fillStyle = '#ffffff';
+                  ctx.fillRect(canvas.width - 114, canvas.height - 114, 100, 100);
+                  ctx.drawImage(qrCanvas, canvas.width - 110, canvas.height - 110, 92, 92);
+                }
+              }, 30);
+            }
+
+            cell.appendChild(canvas);
+            pageDiv.appendChild(cell);
+          });
+          container.appendChild(pageDiv);
+        }
+      };
+
+      if (bgSrc && (bgSrc.startsWith('http') || bgSrc.startsWith('data:image'))) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => renderPagesWithBg(img);
+        img.onerror = () => renderPagesWithBg(null);
+        img.src = bgSrc;
+      } else {
+        renderPagesWithBg(null);
+      }
+    }
+
+    function printA3BulkTokens() {
+      document.getElementById('printReportSubtitle').innerText = 'A3 ബൾക്ക് ടോക്കൺ പ്രിന്റ്';
+      setTimeout(() => { window.print(); }, 250);
+    }
+
+  </script>
+</body>
+</html>
